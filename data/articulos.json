@@ -1,6 +1,19 @@
 {
   "articulos": [
     {
+      "autor": "Manuel Cavia",
+      "imagen_pos_destacada": "50% 38%",
+      "imagen_pos": "center center",
+      "imagen_lado": "derecha",
+      "categoria": "Noticia",
+      "imagen": "img/rueda-de-prensa-del-burgos-cf.png",
+      "caja": "normal",
+      "contenido": "\n\nEl técnico reconoció que, tras el primer gol local, el equipo ha dejado de competir tras unos muy buenos 20 minutos. Además, asumió la responsabilidad de la derrota y pidió perdón a la afición: \"Pedir disculpas a los aficionados que han venido de Burgos\".\n\nTambién comentó que el cambio de Karrikaburu en el descanso estaba pactado, cuyo objetivo de hoy era darle minutos y que cogiera rodaje.\n\nAseguró que el equipo se va a reponer del golpe de la Copa y que el lunes buscarán una victoria para recuperar la competitividad en la Liga, tal y como explicó: \"El equipo se va a levantar y el lunes va a dar la vuelta a la situación\".\n\nTambién comentó que el Zaragoza tiene una muy buena plantilla, con la calidad suficiente para competir en Segunda División.",
+      "titulo": "Sergio Francisco: \"El equipo se va a levantar\"",
+      "id": "el-equipo-se-va-a-levantar",
+      "fecha": "04/12/2026"
+    },
+    {
       "autor": "Marcos Damiá",
       "imagen_pos_destacada": "50% 43%",
       "imagen_pos": "center center",
