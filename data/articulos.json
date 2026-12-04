@@ -1,6 +1,58 @@
 {
   "articulos": [
     {
+      "autor": "Marcos Damiá",
+      "imagen_pos_destacada": "50% 38%",
+      "imagen_pos": "center center",
+      "imagen_lado": "derecha",
+      "categoria": "Noticia",
+      "imagen": "img/rueda-de-prensa-del-burgos-cf.png",
+      "caja": "normal",
+      "contenido": "\n\nEl técnico reconoció que, tras el primer gol local, el equipo ha dejado de competir tras unos muy buenos 20 minutos. Además, asumió la responsabilidad de la derrota y pidió perdón a la afición: \"Pedir disculpas a los aficionados que han venido de Burgos\".\n\nTambién comentó que el cambio de Karrikaburu en el descanso estaba pactado, cuyo objetivo de hoy era darle minutos y que cogiera rodaje.\n\nAseguró que el equipo se va a reponer del golpe de la Copa y que el lunes buscarán una victoria para recuperar la competitividad en la Liga, tal y como explicó: \"El equipo se va a levantar y el lunes va a dar la vuelta a la situación\".\n\nTambién comentó que el Zaragoza tiene una muy buena plantilla, con la calidad suficiente para competir en Segunda División.",
+      "titulo": "Sergio Francisco: \"El equipo se va a levantar\"",
+      "id": "el-equipo-se-va-a-levantar",
+      "fecha": "04/12/2026"
+    },
+    {
+      "autor": "Marcos Damiá",
+      "imagen_pos_destacada": "50% 43%",
+      "imagen_pos": "center center",
+      "imagen_lado": "derecha",
+      "categoria": "Crónica",
+      "imagen": "img/duelo-intenso-bajo-las-luces-del-estadio.png",
+      "caja": "normal",
+      "contenido": "## El Burgos CF ha quedado fuera de la Copa del Rey en la segunda eliminatoria frente a un Real Zaragoza muy superior durante todo el partido.\n\nEl encuentro comenzaba con un Real Zaragoza decidido a llevar la iniciativa y hacerse con el control del balón, frente a un Burgos CF que optaba por replegarse y esperar su oportunidad.\n\nEn el minuto 18 llegaba el primer disparo a puerta del encuentro. Rubo probaba fortuna, pero Bruno Iribarne blocaba el balón sin dificultades. Acto seguido, Pau Sans disponía de una nueva oportunidad para adelantar a los locales, aunque el guardameta burgalés volvía a intervenir con acierto.\n\nSuperados los primeros 20 minutos, quedaba claro el planteamiento de ambos equipos: un Zaragoza que buscaba dominar el juego y llevar el peso del partido, y un Burgos que esperaba replegado, tratando de recuperar el balón para salir rápidamente al contragolpe.\n\nTranscurridos 25 minutos de juego, llegaba el primer tanto de la tarde. Saidu adelantaba al conjunto maño tras aprovechar un centro lateral de Raúl Pereira y la prolongación de Cuenca, que dejaba el balón en una posición favorable para que el atacante local inaugurase el marcador.\n\nEl Zaragoza no tardaría en ampliar su ventaja. En el minuto 32, Pau Sans anotaba el segundo tanto tras una gran acción colectiva. Raúl Pereira filtraba un magnífico pase en profundidad para Cuenca, que aprovechaba el desajuste de la defensa burgalesa para dejar el balón en bandeja al capitán, que no perdonaba ante la portería rival.\n\nEn el minuto 38, Pau Sans completaba su doblete particular y colocaba el 3-0 en el marcador. Un mal despeje de Saúl del Cerro acababa estrellándose en el palo de su propia portería y el rechace caía en los pies del capitán zaragocista, que aprovechaba la ocasión para firmar el tercer tanto de los locales.\n\nEl Burgos CF apenas había conseguido inquietar la portería rival durante la primera mitad. Su primera aproximación con cierto peligro llegaba en el minuto 43, cuando Appin probaba fortuna desde la frontal del área, aunque su disparo acababa marchándose fuera.\n\nTras el descanso, Sergio Francisco movía el banquillo dando entrada a Irían Ribas en sustitución de Jon Karrikaburu.\n\nEl Real Zaragoza salía tal y como terminó la primera parte, demostrándolo en el minuto 56, en el que Saidu conseguía su doblete, anotando el cuatro a cero en el partido.\n\nActo seguido, Sergio Francisco buscaba reacción del equipo y es por ello por lo que dio entrada a Víctor Mollejo y Galdames.\n\nLlegada ya la hora de partido, lo intentaba Appin tras un gran pase de Iván Martínez a la espalda de la defensa, pero un fuerte Barrachina desbarataba la ocasión.\n\nEn el minuto 64 lo intentaba Mollejo de fuera del área, pero su disparo fue detenido sin gran dificultad por Anartz Peña. Acto seguido, Pau Sans estuvo a punto de conseguir su hat-trick con un tiro dentro del área que salió desviado.\n\nVolvía a evitar el quinto Bruno, deteniendo un cara a cara a Cuenca tras un gran pase alto de Ander Herrera.\n\nLlegaba el quinto gol de los locales en el minuto 75. El exblanquinegro Edu Espiau remataba a placer tras un remate de Rubo que Bruno Iribarne no logró atrapar.\n\nLa tenía Ribas en el minuto 88 tras un gran pase de Grajera a la espalda de la defensa local, pero su disparo dentro del área salía por la izquierda de la portería maña.\n\nFinalizaba el encuentro con 5-0.",
+      "titulo": "El Burgos CF queda eliminado de la Copa del Rey en Zaragoza",
+      "id": "el-burgos-queda-eliminado-de-la-copa-del-rey-en-zaragoza",
+      "fecha": "04/12/2026"
+    },
+    {
+      "autor": "Marcos damiá",
+      "imagen_pos_destacada": "50% 83%",
+      "imagen_pos": "50% 54%",
+      "imagen_lado": "derecha",
+      "categoria": "Noticia",
+      "imagen": "img/whatsapp-image-2026-12-03-at-14.59.30.jpeg",
+      "caja": "normal",
+      "contenido": "\n\n## El técnico del Burgos CF afronta la eliminatoria con la intención de dar minutos a los menos habituales\n\nSergio francisco afronta la cita ante el Real Zaragoza con la intención de dar protagonismo a jugadores que han disputado pocos minutos esta temporada. El entrenador considera que hay que darle importancia máxima al encuentro y no confiarse pese a la diferencia de categorías\n\n“La Copa es una competición muy chula a la que queremos darle importancia, así que vamos a afrontarla al 100%”, señaló el técnico, que ve en el encuentro una oportunidad para que algunos futbolistas se reivindiquen.\n\nTambién reconoció que hay jugadores que merecen más minutos “Hay gente que acumula menos minutos de los que merecen y también es buen partido para que demuestren su calidad y lo que pueden aportar al equipo”\n\nEnfrente estará un Real Zaragoza al que Sergio Francisco les da un gran potencial, destacando la calidad y experiencia de los maños, hasta el punto de decir que cuenta con futbolistas de Segunda división. “Es una plantilla que podría competir ya en Segunda División y, de hecho, tiene muchos jugadores con experiencia en Segunda”.\n\nPor lo que el técnico espera un partido exigente en la que no pueden perder la concentración. “Vamos a tener que jugar el partido de tú a tú y ser un equipo estable para poder llevarnos la victoria\", señaló.\n\nMás allá de la eliminatoria copera, Sergio Francisco también puso el foco en uno de los aspectos que quiere corregir en el equipo: los goles encajados. El entrenador reclamó una mayor solidez defensiva, sobre todo en los primeros minutos. “Creo que es muy importante dejar la portería a cero. Encajar nos está penalizando y más cuando lo hacemos en los primeros minutos”.\n\nEn cuanto a los futbolistas lesionados, David continúa recuperándose de su lesión y todavía no está preparado para incorporarse a los entrenamientos con el grupo. Por su parte, Brais trabaja con una máscara protectora, cuya presencia dependerá si le llega o no la adaptada a sus medidas.\n\nEl Burgos CF afronta una nueva eliminatoria en la Copa del Rey con el objetivo de pasar de ronda, recuperar sensaciones y dar minutos a jugadores menos habituales.",
+      "titulo": "Sergio Francisco: “Vamos a tener que jugar el partido de tú a tú y ser un equipo estable para poder llevarnos la victoria\"",
+      "id": "declaraciones-previas-sergio-francisco-zaragoza-copa",
+      "fecha": "02/12/2026"
+    },
+    {
+      "autor": "Marcos damiá",
+      "imagen_pos_destacada": "50% 33%",
+      "imagen_pos": "39% 35%",
+      "imagen_lado": "derecha",
+      "categoria": "Noticia",
+      "imagen": "img/whatsapp-image-2026-12-02-at-11.51.12.jpeg",
+      "caja": "normal",
+      "contenido": "## El conjunto blanquinegro visita al Real Zaragoza en la segunda eliminatoria de la Copa del Rey como ya sucedió el año pasado. Se desplazan con el objetivo de pasar de ronda y así tener posibilidades en la siguiente de recibir a un primera en el Plantío.\n\nLos castellanos disputarán la segunda eliminatoria del torneo el próximo jueves 3 de diciembre a las 21:00 horas en el Ibercaja Estadio, debido a que la Romareda se encuentra desde la temporada pasada en obras y no estará disponible hasta el próximo curso. El campo cuenta con una capacidad de 20.000 espectadores, de las cuales los aragoneses han facilitado 134 entradas a un precio único de 25 euros.\n\nLos blanquinegros llegan a la eliminatoria como favoritos debido a la diferencia de categoría que existe entre ambos conjuntos. Mientras que el Burgos CF compite en la segunda división española, el Real Zaragoza lo hace en Primera RFEF.\n\nEl Burgos CF viaja a tierras aragonesas tras caer derrotado en su último encuentro frente al Eibar (3-0), situándose 6º en la clasificación. Por su parte, el Real Zaragoza llega tras empatar a 1 frente al Alcorcón, situándose en la 1º posición.\n\nSergio Francisco, podrá hacer alguna rotación dando descanso a jugadores con gran carga de partidos, aunque sin fiarse, ya que un mal partido te deja fuera de la competición.\n\nSe han visto las caras hasta en 12 ocasiones con un balance de 5 victorias y 2 derrotas para los castellanos.\n\nMás allá de la diferencia de categorías se prevé un gran partido entre dos grandes clubes que buscarán un hueco en la siguiente ronda de la competición.",
+      "titulo": "El Burgos CF viaja a Zaragoza con el objetivo de pasar de ronda en la Copa del Rey",
+      "id": "en-busca-del-pase-de-ronda-en-zaragoza",
+      "fecha": "02/12/2026"
+    },
+    {
       "autor": "Manuel Cavia",
       "imagen_pos": "56% 14%",
       "categoria": "Opinión",
