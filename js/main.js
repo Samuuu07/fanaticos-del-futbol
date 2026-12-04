@@ -123,7 +123,7 @@ function articleCardHTML(a) {
   return `
     <a class="card reveal" href="articulos/${escapeHtml(a.id)}.html">
       <div class="card-media">
-        <img src="${escapeHtml(a.imagen)}" alt="${escapeHtml(a.titulo)}" loading="lazy" style="--card-focus:${regular}; --featured-focus:${featured}">
+        <img src="${escapeHtml(imagenParaWeb(a.imagen))}" alt="" loading="lazy" style="--card-focus:${regular}; --featured-focus:${featured}">
         <span class="card-tag">${escapeHtml(a.categoria)}</span>
       </div>
       <div class="card-body">
@@ -141,7 +141,7 @@ function programRowHTML(p) {
   const platform = /^https:\/\/open\.spotify\.com\//i.test(p.link) ? " en Spotify" : "";
   return `
     <div class="program-row reveal">
-    <div class="program-thumb"><img src="${escapeHtml(p.imagen)}" alt="${escapeHtml(p.titulo)}" loading="lazy" style="object-position:${escapeHtml(p.imagen_pos || 'center 20%')}"></div>
+    <div class="program-thumb"><img src="${escapeHtml(imagenParaWeb(p.imagen))}" alt="" loading="lazy" style="object-position:${escapeHtml(p.imagen_pos || 'center 20%')}"></div>
     <div class="program-date">${escapeHtml(p.fecha)}</div>
     <h3 class="program-title">${escapeHtml(p.titulo)}</h3>
     <a class="program-listen" href="${escapeHtml(p.link)}" target="_blank" rel="noopener" title="Escuchar${platform} (se abre en una pestaña nueva)">${ICONS.play}<span>Escuchar<span class="platform">${platform}</span></span><span class="sr-only"> ${escapeHtml(p.titulo)} (enlace externo, se abre en una pestaña nueva)</span></a>
@@ -162,7 +162,7 @@ function renderArticlesGrid(selector, limit) {
   el.innerHTML = items.length ? items.map(articleCardHTML).join("") : `<p class="empty-state">Todavía no hay artículos publicados.</p>`;
 }
 
-function renderProgramsList(selector, limit) {
+function renderProgramsList(selector) {
   const el = document.querySelector(selector);
   if (!el) return;
   if (window.PROGRAMAS_ERROR) {
@@ -170,7 +170,7 @@ function renderProgramsList(selector, limit) {
     return;
   }
   const PROGRAMAS = window.PROGRAMAS || [];
-  const items = limit ? PROGRAMAS.slice(0, limit) : PROGRAMAS;
+  const items = el.dataset.limit ? PROGRAMAS.slice(0, Number(el.dataset.limit)) : PROGRAMAS;
   el.innerHTML = items.length ? items.map(programRowHTML).join("") : `<p class="empty-state">Todavía no hay programas publicados.</p>`;
 }
 
@@ -185,7 +185,11 @@ function initArticleFilters() {
   const cards = document.querySelectorAll("#archivo .card");
   const normalize = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const searchable = articles.map(a => normalize([a.titulo, a.autor, a.categoria, ...a.parrafos].join(" ")));
-  let active = "";
+  const values = [...new Set(articles.map(a => a.categoria).filter(Boolean))];
+  const initialParams = new URLSearchParams(location.search);
+  const initialCategory = initialParams.get("categoria");
+  let active = values.includes(initialCategory) ? initialCategory : "";
+  search.value = initialParams.get("q") || "";
 
   function update() {
     const term = normalize(search.value.trim());
@@ -199,7 +203,17 @@ function initArticleFilters() {
       : "Ningún artículo coincide. Prueba con otra búsqueda o categoría.";
   }
 
-  const values = [...new Set(articles.map(a => a.categoria).filter(Boolean))];
+  function updateSearchUrl() {
+    const url = new URL(location.href);
+    const query = search.value.trim();
+    if (query) url.searchParams.set("q", query);
+    else url.searchParams.delete("q");
+    if (active) url.searchParams.set("categoria", active);
+    else url.searchParams.delete("categoria");
+    if (url.href !== location.href) history.replaceState(history.state, "", url);
+    update();
+  }
+
   for (const category of ["", ...values.sort((a, b) => a.localeCompare(b, "es"))]) {
     const button = document.createElement("button");
     button.type = "button";
@@ -209,11 +223,11 @@ function initArticleFilters() {
     button.addEventListener("click", () => {
       active = category;
       for (const item of categories.children) item.setAttribute("aria-pressed", String(item === button));
-      update();
+      updateSearchUrl();
     });
     categories.append(button);
   }
-  search.addEventListener("input", update);
+  search.addEventListener("input", updateSearchUrl);
   toolbar.hidden = false;
   update();
 }
@@ -241,7 +255,7 @@ document.addEventListener("DOMContentLoaded", () => {
 document.addEventListener("datosListos", () => {
   renderTicker();
   renderArticlesGrid("[data-articles-grid]", document.body.dataset.articlesLimit ? Number(document.body.dataset.articlesLimit) : null);
-  renderProgramsList("[data-programs-list]", document.body.dataset.programsLimit ? Number(document.body.dataset.programsLimit) : null);
+  renderProgramsList("[data-programs-list]");
   initArticleFilters();
   initReveal();
 });

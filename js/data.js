@@ -119,13 +119,16 @@ async function cargarProgramas() {
     const res = await fetch("data/programas.json", { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
-    window.PROGRAMAS = (data.programas || []).map(p => ({
-      titulo: p.titulo,
-      fecha: p.fecha,
-      imagen: p.imagen || "img/whatsapp-image-2026-09-30-at-22.09.15.jpeg",
-      imagen_pos: p.imagen_pos || "center 20%",
-      link: p.link
-    }));
+    const fechaOrdenable = fecha => String(fecha || "").split("/").reverse().join("-");
+    window.PROGRAMAS = (data.programas || [])
+      .sort((a, b) => fechaOrdenable(b.fecha).localeCompare(fechaOrdenable(a.fecha)))
+      .map(p => ({
+        titulo: p.titulo,
+        fecha: p.fecha,
+        imagen: p.imagen || "img/whatsapp-image-2026-09-30-at-22.09.15.jpeg",
+        imagen_pos: p.imagen_pos || "center 20%",
+        link: p.link
+      }));
   } catch (err) {
     console.error("Error cargando data/programas.json:", err);
     window.PROGRAMAS = null;

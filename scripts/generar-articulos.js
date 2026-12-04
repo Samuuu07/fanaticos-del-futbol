@@ -141,7 +141,7 @@ function socialIconsHTML() {
         <a href="${escapeHtml(REDES.tiktok)}" target="_blank" rel="noopener" aria-label="TikTok">${ICONS.tiktok}</a>`;
 }
 
-function articuloHTML(art, prev, next) {
+function articuloHTML(art, prev, next, relacionados) {
   const canonical = absoluteUrl(`articulos/${art.id}.html`);
   const imagenAbs = absoluteUrl(art.imagen);
   const tituloEsc = escapeHtml(art.titulo);
@@ -155,19 +155,35 @@ function articuloHTML(art, prev, next) {
 
   const navHTML = `
             <nav class="article-nav" aria-label="Artículos anterior y siguiente">
-              ${prev ? `
-                <a href="${escapeHtml(prev.id)}.html" class="article-nav-card prev">
-                  <span class="article-nav-label">&larr; Artículo anterior</span>
-                  <span class="article-nav-title">${escapeHtml(prev.titulo)}</span>
-                </a>
-              ` : ""}
-              ${next ? `
-                <a href="${escapeHtml(next.id)}.html" class="article-nav-card next">
-                  <span class="article-nav-label">Siguiente artículo &rarr;</span>
-                  <span class="article-nav-title">${escapeHtml(next.titulo)}</span>
-                </a>
-              ` : ""}
+              <div class="article-nav-heading">
+                <h2>Sigue leyendo</h2>
+                <a class="section-link" href="../articulos.html">Todos los artículos</a>
+              </div>
+              <div class="article-nav-grid">${prev ? `
+                  <a href="${escapeHtml(prev.id)}.html" class="article-nav-card prev">
+                    <span class="article-nav-arrow" aria-hidden="true">&larr;</span>
+                    <span class="article-nav-text">
+                      <span class="article-nav-label">Artículo anterior</span>
+                      <span class="article-nav-title">${escapeHtml(prev.titulo)}</span>
+                    </span>
+                  </a>` : ""}${next ? `
+                  <a href="${escapeHtml(next.id)}.html" class="article-nav-card next">
+                    <span class="article-nav-text">
+                      <span class="article-nav-label">Siguiente artículo</span>
+                      <span class="article-nav-title">${escapeHtml(next.titulo)}</span>
+                    </span>
+                    <span class="article-nav-arrow" aria-hidden="true">&rarr;</span>
+                  </a>` : ""}
+              </div>
             </nav>`;
+
+  const relacionadosHTML = relacionados.length ? `
+            <section class="article-related" aria-labelledby="lecturas-relacionadas">
+              <h2 id="lecturas-relacionadas">También en ${escapeHtml(art.categoria)}</h2>
+              <ul>
+                ${relacionados.map(relacionado => `<li><a href="${escapeHtml(relacionado.id)}.html">${escapeHtml(relacionado.titulo)}</a></li>`).join("\n                ")}
+              </ul>
+            </section>` : "";
 
   const contenido = `<article class="article-layout">
             <header class="article-header">
@@ -186,8 +202,7 @@ function articuloHTML(art, prev, next) {
                 <img src="../${escapeHtml(art.imagen)}" alt="${tituloEsc}">
               </figure>
               ${parrafosHTML}
-            </div>
-            ${navHTML}
+            </div>${navHTML}${relacionadosHTML}
         </article>`;
   return paginaDetalle({ canonical, imagenAbs, tituloEsc, resumenEsc, bodyClass: bodyCaseClass, contenido });
 }
@@ -220,7 +235,7 @@ function paginaDetalle({ canonical, imagenAbs, tituloEsc, resumenEsc, bodyClass,
         href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="../css/styles.css">
-    <link rel="icon" type="image/png" href="../img/logofanaticossinfondo.png">
+    <link rel="icon" type="image/webp" href="../img/fanaticos-marca.webp">
     <script data-goatcounter="https://fanaticosdelfutbol.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 
@@ -320,7 +335,10 @@ if (fs.existsSync(OUTPUT_DIR)) {
 preparados.forEach((art, i) => {
   const prev = i > 0 ? preparados[i - 1] : null;
   const next = i < preparados.length - 1 ? preparados[i + 1] : null;
-  const html = articuloHTML(art, prev, next);
+  const relacionados = preparados
+    .filter(candidato => art.categoria && candidato.categoria === art.categoria && candidato !== art && candidato !== prev && candidato !== next)
+    .slice(0, 2);
+  const html = articuloHTML(art, prev, next, relacionados);
   fs.writeFileSync(path.join(OUTPUT_DIR, `${art.id}.html`), html, "utf8");
 });
 console.log(`✅ Generados ${preparados.length} artículos en /articulos`);

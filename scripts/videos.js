@@ -1,4 +1,5 @@
 const { escapeHtml, slugLooksValid } = require("./html");
+const { imagenParaWeb } = require("../js/imagenes");
 
 const { resolverOrigen } = require("../js/origen-video");
 
@@ -47,7 +48,7 @@ function tarjeta(video) {
     : "center center";
   return `<a class="card video-card" href="videos/${video.id}.html">
           <div class="card-media">
-            <img src="${escapeHtml(video.imagen)}" loading="lazy" alt="" style="--card-focus:${pos}">
+            <img src="${escapeHtml(imagenParaWeb(video.imagen))}" loading="lazy" alt="" style="--card-focus:${pos}">
             <span class="video-play" aria-hidden="true"></span>
           </div>
           <div class="card-body">
@@ -99,7 +100,7 @@ function htmlReproductor(video) {
   switch (video.origen) {
     case "archivo": {
       const src = escapeHtml(video.enlaceExterno);
-      const poster = video.imagen ? ` poster="../${escapeHtml(video.imagen)}"` : "";
+      const poster = video.imagen ? ` poster="../${escapeHtml(imagenParaWeb(video.imagen))}"` : "";
       return `<div class="${clase}${video.formato === "original" ? " video-original" : ""}">
             <video src="${src}" controls playsinline preload="metadata"${poster} title="${titulo}">
               Tu navegador no soporta la reproducción de vídeo.
@@ -118,7 +119,7 @@ function htmlReproductor(video) {
       return `<div class="${clase} video-instagram">
             <blockquote class="instagram-media" data-instgrm-permalink="${escapeHtml(video.instagramPermalink)}" data-instgrm-version="14">
               <a href="${escapeHtml(video.instagramPermalink)}" aria-label="Ver en Instagram: ${titulo}">
-                <img src="../${escapeHtml(video.imagen)}" alt="">
+                <img src="../${escapeHtml(imagenParaWeb(video.imagen))}" alt="">
               </a>
             </blockquote>
           </div>
