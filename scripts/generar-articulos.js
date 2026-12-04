@@ -17,6 +17,7 @@
 
 const fs = require("fs");
 const { escapeHtml, slugLooksValid } = require("./html");
+const { imagenParaWeb } = require("../js/imagenes");
 const { prepararVideos, contenidoVideo, tarjetasVideo, actualizarBloque } = require("./videos");
 const path = require("path");
 
@@ -119,6 +120,7 @@ const preparados = articulos.map(a => {
     titulo: a.titulo || "",
     fecha: a.fecha || "",
     imagen: a.imagen || "img/logofanaticossinfondo.png",
+    imagenPos: a.imagen_pos,
     imagenIzquierda: a.imagen_lado === "izquierda",
     categoria: a.categoria || "",
     autor: a.autor || "Manuel Cavia",
@@ -180,8 +182,23 @@ function articuloHTML(art, prev, next, relacionados) {
   const relacionadosHTML = relacionados.length ? `
             <section class="article-related" aria-labelledby="lecturas-relacionadas">
               <h2 id="lecturas-relacionadas">También en ${escapeHtml(art.categoria)}</h2>
-              <ul>
-                ${relacionados.map(relacionado => `<li><a href="${escapeHtml(relacionado.id)}.html">${escapeHtml(relacionado.titulo)}</a></li>`).join("\n                ")}
+              <ul class="article-related-list" role="list">
+                ${relacionados.map(relacionado => {
+                  const position = /^(?:left|center|right|\d{1,3}%) (?:top|center|bottom|\d{1,3}%)$/.test(relacionado.imagenPos)
+                    ? relacionado.imagenPos : "center center";
+                  return `<li>
+                  <a class="article-related-link" href="${escapeHtml(relacionado.id)}.html">
+                    <span class="article-related-media">
+                      <img src="../${escapeHtml(imagenParaWeb(relacionado.imagen))}" alt="" loading="lazy" decoding="async" style="object-position:${position}">
+                    </span>
+                    <div class="article-related-text">${relacionado.fecha ? `
+                      <span class="article-related-date">${escapeHtml(relacionado.fecha)}</span>` : ""}
+                      <h3>${escapeHtml(relacionado.titulo)}</h3>
+                    </div>
+                    <span class="article-related-arrow" aria-hidden="true">&rarr;</span>
+                  </a>
+                </li>`;
+                }).join("\n                ")}
               </ul>
             </section>` : "";
 
@@ -194,6 +211,13 @@ function articuloHTML(art, prev, next, relacionados) {
                     <span>Por <strong>${escapeHtml(art.autor)}</strong></span>
                     <span>•</span>
                     <span>${escapeHtml(art.fecha)}</span>
+                    <span class="article-share-controls" data-share-controls hidden>
+                      <span aria-hidden="true">•</span>
+                      <button class="article-share" type="button" aria-label="Compartir artículo" title="Compartir artículo">
+                        <span data-icon="share" aria-hidden="true"></span>
+                      </button>
+                    </span>
+                    <span class="share-status" data-share-status role="status"></span>
                 </div>
             </header>
 
@@ -214,6 +238,7 @@ function paginaDetalle({ canonical, imagenAbs, tituloEsc, resumenEsc, bodyClass,
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="../js/theme.js"></script>
     <title>${tituloEsc} — Fanáticos del Fútbol</title>
     <meta name="description" content="${resumenEsc}">
     <link rel="canonical" href="${canonical}">
@@ -311,7 +336,7 @@ function paginaDetalle({ canonical, imagenAbs, tituloEsc, resumenEsc, bodyClass,
 /* ---------- Generar los HTML ---------- */
 const videos = prepararVideos(JSON.parse(fs.readFileSync(path.join(ROOT, "data", "videos.json"), "utf8")));
 const archivoVideos = tarjetasVideo(videos, false);
-const portadaVideos = tarjetasVideo(videos.slice(0, 3), true);
+const portadaVideos = tarjetasVideo(videos, true);
 const paginasConVideos = [
   [path.join(ROOT, "videos.html"), archivoVideos],
   [path.join(ROOT, "index.html"), portadaVideos]

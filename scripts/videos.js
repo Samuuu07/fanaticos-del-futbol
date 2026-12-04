@@ -40,13 +40,14 @@ function prepararVideos(data) {
   return videos.sort((a, b) => b.fechaISO.localeCompare(a.fechaISO));
 }
 
-function tarjeta(video) {
+function tarjeta(video, portada) {
   const pos = /^(?:center|left|right|\d{1,3}%)(?: (?:center|top|bottom|\d{1,3}%))?$/.test(
     video.imagen_pos
   )
     ? video.imagen_pos
     : "center center";
-  return `<a class="card video-card" href="videos/${video.id}.html">
+  const filtro = portada ? "" : ` data-category="${escapeHtml(video.tipo)}" data-search-text="${escapeHtml([video.titulo, video.tipo, video.persona, video.descripcion].filter(Boolean).join(" "))}"`;
+  return `<a class="card video-card" href="videos/${video.id}.html"${filtro}>
           <div class="card-media">
             <img src="${escapeHtml(imagenParaWeb(video.imagen))}" loading="lazy" alt="" style="--card-focus:${pos}">
             <span class="video-play" aria-hidden="true"></span>
@@ -59,10 +60,12 @@ function tarjeta(video) {
 }
 
 function tarjetasVideo(videos, portada) {
-  if (!videos.length) return portada ? "" : '<p class="empty-state">Todavía no hay vídeos publicados.</p>';
-  const cards = `<div class="grid video-grid">${videos.map(tarjeta).join("\n        ")}</div>`;
-  if (!portada) return '<h2 class="archive-heading">Todos los vídeos</h2>\n        ' + cards;
-  return `<section class="section home-videos" aria-labelledby="videos-portada">
+  if (!videos.length) return portada ? "" : '<div id="archivo-videos"><p class="empty-state">Todavía no hay vídeos publicados.</p></div>';
+  const items = portada ? videos.slice(0, 3) : videos;
+  const gridId = portada ? "" : ' id="archivo-videos"';
+  const cards = `<div class="grid video-grid"${gridId}>${items.map(video => tarjeta(video, portada)).join("\n        ")}</div>`;
+  if (!portada) return cards;
+  return `<section class="section home-videos" aria-labelledby="videos-portada" data-video-count="${videos.length}">
       <div class="wrap">
         <div class="section-head">
           <h2 id="videos-portada">Vídeos y entrevistas</h2>

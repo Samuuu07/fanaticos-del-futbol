@@ -18,6 +18,7 @@ const ICONS = {
   news: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h4v4H7zM14 9h3m-3 4h3M7 16h10"/></svg>`,
   headphones: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="12" width="4.5" height="8" rx="2"/><rect x="16.5" y="12" width="4.5" height="8" rx="2"/></svg>`,
   search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>`,
+  share: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/></svg>`,
   pin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></svg>`,
   play: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`,
   menu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>`,
@@ -41,7 +42,11 @@ function initNav() {
   };
   const header = toggle.closest("header");
   header.classList.add("interactive");
-  toggle.addEventListener("click", () => setOpen(!nav.classList.contains("open")));
+  toggle.addEventListener("click", event => {
+    const opening = !nav.classList.contains("open");
+    setOpen(opening);
+    if (opening && event.detail === 0) nav.querySelector("a")?.focus();
+  });
   nav.addEventListener("click", (event) => {
     if (event.target.closest("a")) setOpen(false);
   });
@@ -57,7 +62,7 @@ function initNav() {
   header.addEventListener("focusout", (event) => {
     if (event.relatedTarget && !header.contains(event.relatedTarget)) setOpen(false);
   });
-  window.matchMedia("(max-width: 55rem)").addEventListener("change", () => setOpen(false));
+  window.matchMedia("(max-width: 61rem)").addEventListener("change", () => setOpen(false));
 }
 
 /* ---------- Revelado al hacer scroll ---------- */
@@ -85,6 +90,70 @@ function initFooterYear() {
   if (el) el.textContent = new Date().getFullYear();
 }
 
+/* ---------- Progreso de lectura ---------- */
+function initReadingProgress() {
+  const content = document.querySelector(".article-layout > .article-content");
+  if (!content) return;
+
+  const article = content.parentElement;
+  const bar = document.createElement("div");
+  bar.className = "reading-progress";
+  bar.setAttribute("aria-hidden", "true");
+  article.prepend(bar);
+
+  let frame = 0;
+  function update() {
+    frame = 0;
+    const start = article.getBoundingClientRect().top;
+    const end = content.getBoundingClientRect().bottom - window.innerHeight;
+    const distance = end - start;
+    const progress = distance > 0 ? Math.max(0, Math.min(1, -start / distance)) : 0;
+    bar.style.transform = `scaleX(${progress})`;
+  }
+
+  function scheduleUpdate() {
+    if (!frame) frame = requestAnimationFrame(update);
+  }
+
+  window.addEventListener("scroll", scheduleUpdate, { passive: true });
+  window.addEventListener("resize", scheduleUpdate);
+  window.addEventListener("pageshow", scheduleUpdate);
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(scheduleUpdate).observe(article);
+  }
+  update();
+}
+
+/* ---------- Compartir un artículo ---------- */
+function initArticleShare() {
+  const controls = document.querySelector("[data-share-controls]");
+  if (!controls) return;
+
+  const button = controls.querySelector("button");
+  const status = document.querySelector("[data-share-status]");
+  const url = document.querySelector('link[rel="canonical"]')?.href || location.href;
+  const title = document.querySelector(".article-header h1").textContent;
+  controls.hidden = false;
+  button.addEventListener("click", async () => {
+    status.textContent = "";
+    if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
+      try {
+        await navigator.share({ title, url });
+        return;
+      } catch (error) {
+        if (error.name === "AbortError") return;
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(url);
+      status.textContent = "Enlace copiado";
+    } catch {
+      status.textContent = "No se pudo copiar. Puedes copiarlo desde la barra del navegador.";
+    }
+  });
+}
+
 /* ---------- Ticker de cifras (hero de inicio) ---------- */
 function renderTicker() {
   const el = document.querySelector("[data-ticker]");
@@ -95,18 +164,29 @@ function renderTicker() {
   }
   const ARTICULOS = window.ARTICULOS || [];
   const PROGRAMAS = window.PROGRAMAS || [];
+  const ultimoArticulo = ARTICULOS.reduce((fecha, articulo) =>
+    fechaOrdenable(articulo.fecha) > fechaOrdenable(fecha) ? articulo.fecha : fecha, "");
+  const ultimoPrograma = PROGRAMAS[0]?.fecha;
+  const totalVideos = Number(document.querySelector("[data-video-count]")?.dataset.videoCount) || 0;
   el.innerHTML = `
-    <div class="ticker-item">
+    <a class="ticker-item" href="articulos.html">
       <div class="ticker-num">${String(ARTICULOS.length).padStart(2, "0")}</div>
       <div class="ticker-label">Artículos publicados</div>
-    </div>
-    <div class="ticker-item">
+      ${ultimoArticulo ? `<div class="ticker-date">Último · ${escapeHtml(ultimoArticulo)}</div>` : ""}
+    </a>
+    <a class="ticker-item" href="programas.html">
       <div class="ticker-num">${String(PROGRAMAS.length).padStart(2, "0")}</div>
       <div class="ticker-label">Programas</div>
-    </div>
+      ${ultimoPrograma ? `<div class="ticker-date">Último · ${escapeHtml(ultimoPrograma)}</div>` : ""}
+    </a>
+    <a class="ticker-item" href="videos.html">
+      <div class="ticker-num">${String(totalVideos).padStart(2, "0")}</div>
+      <div class="ticker-label">Vídeos y entrevistas</div>
+    </a>
     <div class="ticker-item">
       <div class="ticker-num">Martes</div>
       <div class="ticker-label">En directo cada semana</div>
+      <div class="ticker-date">23:00–00:00</div>
     </div>
     <div class="ticker-item">
       <div class="ticker-num">Burgos <span>CF</span></div>
@@ -174,18 +254,16 @@ function renderProgramsList(selector) {
   el.innerHTML = items.length ? items.map(programRowHTML).join("") : `<p class="empty-state">Todavía no hay programas publicados.</p>`;
 }
 
-function initArticleFilters() {
+function initArchiveFilters(entries, singular, plural) {
   const toolbar = document.querySelector("[data-archive-tools]");
-  const articles = window.ARTICULOS || [];
-  if (!toolbar || !articles.length) return;
+  if (!toolbar || !entries.length) return;
 
   const search = toolbar.querySelector("[data-search]");
   const categories = toolbar.querySelector("[data-categories]");
   const status = document.querySelector("[data-results]");
-  const cards = document.querySelectorAll("#archivo .card");
   const normalize = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  const searchable = articles.map(a => normalize([a.titulo, a.autor, a.categoria, ...a.parrafos].join(" ")));
-  const values = [...new Set(articles.map(a => a.categoria).filter(Boolean))];
+  const searchable = entries.map(({ card, category, text }) => ({ card, category, text: normalize(text) }));
+  const values = [...new Set(entries.map(entry => entry.category).filter(Boolean))];
   const initialParams = new URLSearchParams(location.search);
   const initialCategory = initialParams.get("categoria");
   let active = values.includes(initialCategory) ? initialCategory : "";
@@ -194,13 +272,13 @@ function initArticleFilters() {
   function update() {
     const term = normalize(search.value.trim());
     let count = 0;
-    articles.forEach((article, i) => {
-      const visible = (!active || article.categoria === active) && searchable[i].includes(term);
-      cards[i].hidden = !visible;
+    searchable.forEach(({ card, category, text }) => {
+      const visible = (!active || category === active) && text.includes(term);
+      card.hidden = !visible;
       if (visible) count++;
     });
-    status.textContent = count ? `${count} ${count === 1 ? "artículo" : "artículos"}`
-      : "Ningún artículo coincide. Prueba con otra búsqueda o categoría.";
+    status.textContent = count ? `${count} ${count === 1 ? singular : plural}`
+      : `No hay ${plural} que coincidan. Prueba con otra búsqueda o categoría.`;
   }
 
   function updateSearchUrl() {
@@ -219,7 +297,7 @@ function initArticleFilters() {
     button.type = "button";
     button.textContent = category || "Todas";
     button.setAttribute("aria-pressed", String(category === active));
-    button.setAttribute("aria-controls", "archivo");
+    button.setAttribute("aria-controls", search.getAttribute("aria-controls"));
     button.addEventListener("click", () => {
       active = category;
       for (const item of categories.children) item.setAttribute("aria-pressed", String(item === button));
@@ -230,6 +308,28 @@ function initArticleFilters() {
   search.addEventListener("input", updateSearchUrl);
   toolbar.hidden = false;
   update();
+}
+
+function initArticleFilters() {
+  const articles = window.ARTICULOS || [];
+  const entries = Array.from(document.querySelectorAll("#archivo .card"), (card, index) => {
+    const article = articles[index];
+    return {
+      card,
+      category: article.categoria,
+      text: [article.titulo, article.autor, article.categoria, ...article.parrafos].join(" ")
+    };
+  });
+  initArchiveFilters(entries, "artículo", "artículos");
+}
+
+function initVideoFilters() {
+  const entries = Array.from(document.querySelectorAll("#archivo-videos .video-card"), card => ({
+    card,
+    category: card.dataset.category,
+    text: card.dataset.searchText
+  }));
+  initArchiveFilters(entries, "vídeo", "vídeos");
 }
 
 /* ---------- Inyectar iconos estáticos (header/footer social) ---------- */
@@ -250,6 +350,9 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   initNav();
   initFooterYear();
+  initReadingProgress();
+  initArticleShare();
+  initVideoFilters();
 });
 
 document.addEventListener("datosListos", () => {

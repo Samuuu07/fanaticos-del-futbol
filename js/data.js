@@ -114,12 +114,15 @@ async function cargarArticulos() {
   }
 }
 
+function fechaOrdenable(fecha) {
+  return String(fecha || "").split("/").reverse().join("-");
+}
+
 async function cargarProgramas() {
   try {
     const res = await fetch("data/programas.json", { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
-    const fechaOrdenable = fecha => String(fecha || "").split("/").reverse().join("-");
     window.PROGRAMAS = (data.programas || [])
       .sort((a, b) => fechaOrdenable(b.fecha).localeCompare(fechaOrdenable(a.fecha)))
       .map(p => ({
