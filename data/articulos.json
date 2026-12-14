@@ -2,6 +2,19 @@
   "articulos": [
     {
       "autor": "Manuel Cavia",
+      "imagen_pos_destacada": "50% 2%",
+      "imagen_pos": "50% 0%",
+      "imagen_lado": "derecha",
+      "categoria": "Crónica",
+      "imagen": "img/img_4865.png",
+      "caja": "normal",
+      "contenido": "El Burgos CF ha caído derrotado en la casa del RCD Mallorca por un gol a cero\n\n## A pesar de firmar un buen partido en términos generales, el conjunto de Sergio Francisco no ha podido puntuar en Son Moix, pero sí mejorar sus sensaciones fuera de casa.\n\nAlgo que le hacía mucha falta a nivel anímico. Porque hoy el Burgos CF ha dado la cara después de 3 salidas y ha competido hasta el final, mereciendo puntuar. La valoración es negativa por el resultado, pero a la vez positiva por los brotes verdes vistos en el día de hoy, que devuelven la esperanza e ilusión a los aficionados burgaleses.\n\nComenzaba el partido con un Mallorca que quería ser el protagonista del encuentro frente a un Burgos replegado. Los locales atacaban y el cuadro burgalés esperaba sus oportunidades.\n\nLlegados al minuto 22, la iniciativa del Mallorca tuvo premio con el gol de John Nwankwo Donald tras un error defensivo de la zaga burgalesa.\n\nTras el tanto encajado, los de Sergio Francisco trataron de reaccionar. Comenzaron a progresar en sus acciones, rondando con más peligro la meta defendida por Arnau Tenas.\n\nUnai Vencedor la tuvo en el 28 con un remate de cabeza a centro de Llabres que detuvo sin problemas el guardameta local.\n\nA pesar del crecimiento que estaba teniendo el Burgos, los de Luis García no bajaron los brazos y siguieron desplegando su fútbol. Tenían el partido bajo su tutela y se notaba.\n\nEn el 32 pudieron ampliar su ventaja por mediación de Cerdá y un centro desviado por Lizancos que acabó estrellándose con el palo.\n\nLlegaba el descanso y la sensación era la de que el Burgos tenía opciones para la segunda parte, como así demostró.\n\nTras el paso por vestuarios, los visitantes dieron un paso al frente y fueron a por el empate. Llabres lo intentaba con un disparo lejano que se marchó desviado por muy poco.\n\nEl Burgos se estiraba y las llegadas eran cada vez más claras. Lizancos tendría la más clara en el 56’ tras una excelente acción combinativa que acabaría con el tiro del granadino y la posterior intervención de Arnau, evitando así el empate.\n\nEl Burgos lo intentaba especialmente por mediación de un Llabres muy insistente, pero el gol no llegaba.\n\nCon la expulsión de Fuentes en el 70, el partido cambió por completo. Los burgaleses se volcaron al ataque por mediación de Fores y Lizancos. Sin embargo, no pudieron hacer daño al Mallorca, que supo defender y aguantar el resultado.",
+      "titulo": "El Burgos cae, pero recupera sensaciones",
+      "id": "el-burgos-cae-pero-recupera-sensaciones",
+      "fecha": "14/12/2026"
+    },
+    {
+      "autor": "Manuel Cavia",
       "imagen_pos_destacada": "48% 39%",
       "imagen_pos": "50% 49%",
       "imagen_lado": "derecha",
