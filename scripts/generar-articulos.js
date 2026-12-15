@@ -201,7 +201,7 @@ function articuloHTML(art, prev, next, relacionados) {
               </ul>
             </section>` : "";
 
-  const contenido = `<article class="article-layout article-story">
+  const contenido = `<article class="article-layout article-story" data-category="${escapeHtml(art.categoria)}">
             <a class="back-link" href="../articulos.html">&larr; Todos los artículos</a>
             <header class="article-header${art.imagenIzquierda ? " photo-left" : ""}">
               <figure class="article-featured-media">

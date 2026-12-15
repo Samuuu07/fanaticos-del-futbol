@@ -65,7 +65,10 @@ function tarjetasVideo(videos, portada) {
   const gridId = portada ? "" : ' id="archivo-videos"';
   const cards = `<div class="grid video-grid"${gridId}>${items.map(video => tarjeta(video, portada)).join("\n        ")}</div>`;
   if (!portada) return cards;
+  // El resumen semanal incluye también los vídeos que ya no están entre los tres primeros.
+  const indice = videos.map(({ id, titulo, fecha }) => ({ id, titulo, fecha }));
   return `<section class="section home-videos" aria-labelledby="videos-portada" data-video-count="${videos.length}">
+      <script type="application/json" id="videos-semana">${JSON.stringify(indice).replace(/</g, "\\u003c")}</script>
       <div class="wrap">
         <div class="section-head">
           <h2 id="videos-portada">Vídeos y entrevistas</h2>

@@ -63,6 +63,8 @@ test("un artículo y el primer vídeo aparecen en las páginas y el sitemap, y s
   assert.match(leer("articulos/nuevo.html"), /photo-left/);
   assert.equal(JSON.parse(leer("data/articulos-publicados.json")).articulos[0].id, nuevo.id);
   assert.match(leer("videos/entrevista.html"), /articulos\/primero.html/);
+  const indice = leer("index.html").match(/id="videos-semana">([^<]+)<\/script>/);
+  assert.deepEqual(JSON.parse(indice[1]), [{ id: video.id, titulo: video.titulo, fecha: video.fecha }]);
   for (const archivo of ["index.html", "videos.html", "sitemap.xml"]) {
     assert.match(leer(archivo), /videos\/entrevista.html/);
   }
@@ -72,6 +74,7 @@ test("un artículo y el primer vídeo aparecen en las páginas y el sitemap, y s
   assert.ok(!fs.existsSync(ruta("articulos/nuevo.html")));
   assert.ok(!fs.existsSync(ruta("videos/entrevista.html")));
   assert.doesNotMatch(leer("sitemap.xml"), /entrevista.html|nuevo.html/);
+  assert.doesNotMatch(leer("index.html"), /videos-semana|entrevista.html/);
   assert.match(leer("videos.html"), /Todavía no hay vídeos/);
 });
 

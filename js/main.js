@@ -21,8 +21,6 @@ const ICONS = {
   share: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/></svg>`,
   pin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></svg>`,
   play: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`,
-  menu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>`,
-  close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
   instagram: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>`,
   x: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-6.9l-5.4-6.6L4.8 22H1.7l8.1-9.3L1 2h7l4.9 6z"/></svg>`,
   tiktok: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 3c.5 2.4 2 4 4.6 4.2V10c-1.6 0-3.1-.5-4.4-1.4v6.6a5.6 5.6 0 1 1-5.6-5.6c.3 0 .6 0 .9.1v2.7a2.9 2.9 0 1 0 2 2.8V3H14z"/></svg>`,
@@ -36,7 +34,6 @@ function initNav() {
   if (!toggle || !nav) return;
   const setOpen = (isOpen) => {
     nav.classList.toggle("open", isOpen);
-    toggle.innerHTML = isOpen ? ICONS.close : ICONS.menu;
     toggle.setAttribute("aria-expanded", String(isOpen));
     toggle.setAttribute("aria-label", isOpen ? "Cerrar menú" : "Abrir menú");
   };
@@ -124,6 +121,65 @@ function initReadingProgress() {
   update();
 }
 
+/* ---------- Foto completa y vuelta al inicio ---------- */
+function initPhotoViewer() {
+  const figure = document.querySelector(".article-story .article-featured-media");
+  if (!figure || !window.HTMLDialogElement) return;
+  const trigger = document.createElement("button");
+  trigger.className = "photo-expand";
+  trigger.type = "button";
+  trigger.setAttribute("aria-label", "Ampliar fotografía");
+  trigger.setAttribute("aria-haspopup", "dialog");
+  trigger.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>`;
+  figure.append(trigger);
+
+  const dialog = document.createElement("dialog");
+  dialog.className = "photo-viewer";
+  dialog.setAttribute("aria-label", "Fotografía del artículo");
+  dialog.innerHTML = '<button type="button" class="dialog-close" aria-label="Cerrar fotografía">×</button>';
+  document.body.append(dialog);
+  trigger.addEventListener("click", () => {
+    if (!dialog.querySelector("img")) {
+      const photo = new Image();
+      photo.src = figure.querySelector("img").src;
+      photo.alt = document.querySelector(".article-header h1").textContent;
+      dialog.append(photo);
+    }
+    dialog.showModal();
+  });
+  dialog.addEventListener("click", () => dialog.close());
+}
+
+function initBackToTop() {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "back-top";
+  button.title = "Volver arriba";
+  button.setAttribute("aria-label", button.title);
+  button.innerHTML = `<svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke-width="2">
+    <circle cx="22" cy="22" r="20" pathLength="100" stroke-dasharray="100"/>
+    <path d="M22 30V14m-7 7 7-7 7 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  document.body.append(button);
+  const ring = button.querySelector("circle");
+  let frame;
+  function update() {
+    frame = null;
+    const distance = document.documentElement.scrollHeight - innerHeight;
+    button.classList.toggle("visible", scrollY > Math.min(540, innerHeight * .8));
+    ring.style.strokeDashoffset = 100 - 100 * Math.min(1, Math.max(0, scrollY / (distance || 1)));
+  }
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(update);
+  }
+  for (const event of ["scroll", "resize", "pageshow"]) window.addEventListener(event, schedule, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(schedule).observe(document.body);
+  button.addEventListener("click", () => {
+    document.querySelector(".brand")?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  });
+  update();
+}
+
 /* ---------- Compartir un artículo ---------- */
 function initArticleShare() {
   const controls = document.querySelector("[data-share-controls]");
@@ -188,10 +244,6 @@ function renderTicker() {
       <div class="ticker-label">En directo cada semana</div>
       <div class="ticker-date">23:00–00:00</div>
     </div>
-    <div class="ticker-item">
-      <div class="ticker-num">Burgos <span>CF</span></div>
-      <div class="ticker-label">Nuestra pasión, blanquinegra</div>
-    </div>
   `;
 }
 
@@ -201,7 +253,7 @@ function articleCardHTML(a) {
   const regular = position(a.imagen_pos);
   const featured = a.imagen_pos_destacada ? position(a.imagen_pos_destacada) : regular;
   return `
-    <a class="card reveal" href="articulos/${escapeHtml(a.id)}.html">
+    <a class="card reveal" data-category="${escapeHtml(a.categoria)}" href="articulos/${escapeHtml(a.id)}.html">
       <div class="card-media">
         <img src="${escapeHtml(imagenParaWeb(a.imagen))}" alt="" loading="lazy" style="--card-focus:${regular}; --featured-focus:${featured}">
         <span class="card-tag">${escapeHtml(a.categoria)}</span>
@@ -338,8 +390,6 @@ function injectStaticIcons() {
     const name = el.getAttribute("data-icon");
     if (ICONS[name]) el.innerHTML = ICONS[name];
   });
-  const toggle = document.querySelector(".nav-toggle");
-  if (toggle) toggle.innerHTML = ICONS.menu;
 }
 
 /* ---------- Init general ---------- */
@@ -351,6 +401,8 @@ document.addEventListener("DOMContentLoaded", () => {
   initNav();
   initFooterYear();
   initReadingProgress();
+  initPhotoViewer();
+  initBackToTop();
   initArticleShare();
   initVideoFilters();
 });

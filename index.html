@@ -47,6 +47,17 @@
   </header>
 
   <main id="contenido">
+    <aside class="headlines" data-headlines aria-label="Titulares recientes" hidden>
+      <div class="wrap">
+        <span class="headlines-label">Titulares</span>
+        <a class="headline" href="articulos.html"><time></time><span></span></a>
+        <div class="headline-controls">
+          <button type="button" aria-label="Titular anterior" data-step="-1">‹</button>
+          <button type="button" aria-label="Pausar titulares" data-pause></button>
+          <button type="button" aria-label="Titular siguiente" data-step="1">›</button>
+        </div>
+      </div>
+    </aside>
     <section class="hero">
       <picture class="hero-photo">
         <source type="image/webp" srcset="img/el-plantio-portada.webp">
@@ -65,7 +76,19 @@
         <span class="photo-caption"><span data-icon="pin" aria-hidden="true"></span>Estadio El Plantío · Burgos</span>
       </div>
       <div class="ticker">
-        <div class="wrap" data-ticker></div>
+        <div class="wrap">
+          <div class="ticker-stats" data-ticker></div>
+          <button class="match-trigger" type="button" aria-haspopup="dialog" aria-controls="partidos" hidden>
+            <span class="ticket-body">
+              <span class="match-club">Burgos CF</span>
+              <strong>Centro de partidos</strong>
+              <span class="ticket-info">Calendario · Resultados · Clasificación</span>
+            </span>
+            <span class="ticket-stub" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            </span>
+          </button>
+        </div>
       </div>
     </section>
     <section class="section section-feed">
@@ -99,6 +122,21 @@
 
     <!-- videos:inicio -->
     <!-- videos:fin -->
+
+    <section class="section weekly" aria-labelledby="semana" hidden>
+      <div class="wrap weekly-layout">
+        <div class="weekly-cover">
+          <span class="eyebrow">Resumen semanal</span>
+          <h2 id="semana">La semana <em>blanquinegra</em></h2>
+          <div class="week-select">
+            <button type="button" data-older aria-label="Semana anterior con publicaciones">←</button>
+            <span data-range aria-live="polite"></span>
+            <button type="button" data-newer aria-label="Semana siguiente con publicaciones">→</button>
+          </div>
+        </div>
+        <ol class="week-items" aria-labelledby="semana"></ol>
+      </div>
+    </section>
 
     <section class="section section-alt" id="quienes-somos">
       <div class="wrap">
@@ -195,9 +233,26 @@
     </div>
   </footer>
 
+  <dialog id="partidos" class="match-center" aria-labelledby="match-title">
+    <div class="match-head">
+      <div><span class="match-club">Burgos CF</span><h2 id="match-title">Centro de partidos</h2></div>
+      <form method="dialog"><button class="dialog-close" aria-label="Cerrar centro de partidos">×</button></form>
+    </div>
+    <div class="match-tabs" role="group" aria-label="Información del Burgos CF">
+      <button type="button" data-widget="team/5719/hub">Resumen</button>
+      <button type="button" data-widget="team/5719/fixtures">Partidos</button>
+      <button type="button" data-widget="league/212/standings">Clasificación</button>
+    </div>
+    <div class="match-links">
+      <a href="https://www.burgoscf.es/partidos" target="_blank" rel="noopener">Calendario oficial ↗</a>
+      <a href="https://ninjascore.com/es/team/burgos-5719" target="_blank" rel="noopener nofollow">NinjaScore ↗</a>
+    </div>
+    <iframe title="Burgos CF" referrerpolicy="no-referrer"></iframe>
+  </dialog>
   <script src="js/imagenes.js"></script>
   <script src="js/data.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/portada.js"></script>
 </body>
 
 </html>
