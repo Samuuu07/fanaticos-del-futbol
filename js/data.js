@@ -1,7 +1,7 @@
 /* ============================================================
    FANÁTICOS DEL FÚTBOL — Carga de datos
-   Lee data/articulos.json y data/programas.json (editados desde
-   /admin con Decap CMS) y reconstruye ARTICULOS / PROGRAMAS con
+   Lee la última generación válida de artículos y los programas
+   editados desde Decap CMS y reconstruye ARTICULOS / PROGRAMAS con
    el mismo formato que usaba el resto del sitio.
 
    - El id de cada artículo viene fijo del JSON (campo "id"),
@@ -9,7 +9,7 @@
      publicado no cambia de URL si se edita el título después,
      y publicar dos artículos con títulos parecidos no puede
      "robarle" la URL a uno ya publicado.
-   - articulos.json y programas.json se cargan y parsean de
+   - articulos-publicados.json y programas.json se cargan y parsean de
      forma independiente: si uno de los dos está roto, el otro
      sigue funcionando en vez de tirar todo el sitio a la vez.
    ============================================================ */
@@ -25,19 +25,6 @@ window.ARTICULOS = null;
 window.PROGRAMAS = null;
 window.ARTICULOS_ERROR = false;
 window.PROGRAMAS_ERROR = false;
-
-function slugifyFallback(text) {
-  // Solo se usa si un artículo llegara sin id (dato viejo o error humano al
-  // publicar): mejor mostrar algo navegable que romper la tarjeta.
-  return text
-    .toString()
-    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-");
-}
 
 // Quita negrita/cursiva/títulos de markdown para usar el texto en el
 // resumen de la tarjeta (donde no se quiere ver **esto** literal).
@@ -72,17 +59,16 @@ function encuadreArticulo(articulo) {
 
 async function cargarArticulos() {
   try {
-    const res = await fetch("data/articulos.json", { cache: "no-store" });
+    const res = await fetch("data/articulos-publicados.json", { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
 
     const usados = new Set();
-    window.ARTICULOS = (data.articulos || []).map(a => {
-      let id = (a.id && a.id.trim()) ? slugifyFallback(a.id) : slugifyFallback(a.titulo || "articulo");
-      let base = id, n = 2;
-      while (usados.has(id)) { id = `${base}-${n++}`; } // red de seguridad si dos ids coinciden
-      usados.add(id);
-
+    window.ARTICULOS = data.articulos.filter(a => {
+      if (!a?.id || usados.has(a.id)) return false;
+      usados.add(a.id);
+      return true;
+    }).map(a => {
       const parrafos = (a.contenido || "")
         .split(/\n\s*\n/)
         .map(p => p.trim())
@@ -93,7 +79,7 @@ async function cargarArticulos() {
       if (resumen.length > 160) resumen = resumen.slice(0, 157).trim() + "...";
 
       return {
-        id,
+        id: a.id,
         titulo: a.titulo,
         fecha: a.fecha,
         imagen: a.imagen,
@@ -106,7 +92,7 @@ async function cargarArticulos() {
       };
     });
   } catch (err) {
-    console.error("Error cargando data/articulos.json:", err);
+    console.error("Error cargando data/articulos-publicados.json:", err);
     window.ARTICULOS = null;
     window.ARTICULOS_ERROR = true;
   } finally {

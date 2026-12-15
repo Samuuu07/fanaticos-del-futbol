@@ -56,7 +56,7 @@ collections:
                 options:
                   - { label: "Arriba a la derecha", value: "derecha" }
                   - { label: "Arriba a la izquierda", value: "izquierda" }
-                hint: "El texto rodea la foto y continúa debajo. Los dos campos siguientes ajustan los recortes de portada y de tarjetas."
+                hint: "Elige el lado de la foto en la cabecera. En móvil aparece encima del titular."
               - label: "Encuadre de la destacada de portada (5:2)"
                 name: "imagen_pos_destacada"
                 widget: "focal-point"
@@ -68,7 +68,7 @@ collections:
                 widget: "focal-point"
                 required: false
                 default: "center center"
-                hint: "Para las dos noticias inferiores, el archivo de artículos y la destacada en pantallas pequeñas."
+                hint: "También se usa en la cabecera del artículo y en la destacada en pantallas pequeñas."
               - label: "Contenido"
                 name: "contenido"
                 widget: "markdown"

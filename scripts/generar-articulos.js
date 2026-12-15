@@ -7,6 +7,7 @@
        reales, diseño idéntico a la web, sin depender de JS
        para pintar el contenido)
      - videos/<id>.html       y tarjetas en index.html y videos.html
+     - data/articulos-publicados.json (última colección válida para la web)
      - sitemap.xml            (páginas fijas, artículos y vídeos)
 
    Se ejecuta automáticamente desde GitHub Actions cada vez que
@@ -16,7 +17,8 @@
    ============================================================ */
 
 const fs = require("fs");
-const { escapeHtml, slugLooksValid } = require("./html");
+const { escapeHtml } = require("./html");
+const { validarArticulos } = require("../js/validar-articulos");
 const { imagenParaWeb } = require("../js/imagenes");
 const { prepararVideos, contenidoVideo, tarjetasVideo, actualizarBloque } = require("./videos");
 const path = require("path");
@@ -79,23 +81,18 @@ if (!fs.existsSync(ARTICLES_JSON)) {
   process.exit(1);
 }
 
-const raw = JSON.parse(fs.readFileSync(ARTICLES_JSON, "utf8"));
-const articulosOriginal = Array.isArray(raw.articulos) ? raw.articulos : [];
+const articulos = JSON.parse(fs.readFileSync(ARTICLES_JSON, "utf8"))?.articulos;
+validarArticulos(articulos);
 
-const usados = new Set();
-const articulos = [];
-articulosOriginal.forEach((a, idx) => {
-  if (!slugLooksValid(a.id)) {
-    console.warn(`⚠️  Artículo #${idx} ("${a.titulo || "sin título"}") no tiene un "id" válido — se omite. Corrige el id desde /admin.`);
-    return;
-  }
-  if (usados.has(a.id)) {
-    console.warn(`⚠️  Id duplicado "${a.id}" (artículo "${a.titulo}") — se omite el duplicado, revísalo desde /admin.`);
-    return;
-  }
-  usados.add(a.id);
-  articulos.push(a);
-});
+// Una lista recortada puede seguir siendo JSON válido. Permitir retirar una
+// pieza desde el CMS y exigir una operación explícita para bajas en lote.
+const idsActuales = new Set(articulos.map(a => a.id));
+const retirados = fs.existsSync(OUTPUT_DIR)
+  ? fs.readdirSync(OUTPUT_DIR).filter(file => file.endsWith(".html") && !idsActuales.has(file.slice(0, -5)))
+  : [];
+if (retirados.length > 1 && !process.argv.includes("--permitir-borrado-multiple")) {
+  throw new Error(`Se retirarían ${retirados.length} artículos. Revisa articulos.json. Para una retirada intencionada, usa --permitir-borrado-multiple.\n${retirados.join("\n")}`);
+}
 
 /* ---------- Preparar cada artículo (mismo cálculo que js/data.js) ---------- */
 const preparados = articulos.map(a => {
@@ -150,6 +147,8 @@ function articuloHTML(art, prev, next, relacionados) {
   const resumenEsc = escapeHtml(art.resumen);
   // Clase en <body> para controlar mayúsculas/minúsculas del título y lead
   const bodyCaseClass = art.caja === "normal" ? "article-case-normal" : "article-case-upper";
+  const encuadre = /^(?:left|center|right|\d{1,3}%) (?:top|center|bottom|\d{1,3}%)$/.test(art.imagenPos)
+    ? art.imagenPos : "center center";
 
   const parrafosHTML = art.parrafos.length
     ? art.parrafos.map(bloqueMarkdownAHtml).join("\n              ")
@@ -202,29 +201,29 @@ function articuloHTML(art, prev, next, relacionados) {
               </ul>
             </section>` : "";
 
-  const contenido = `<article class="article-layout">
-            <header class="article-header">
-                <a class="back-link" href="../articulos.html">&larr; Volver a todos los artículos</a>
-                <span class="eyebrow">${escapeHtml(art.categoria)}</span>
-                <h1>${tituloEsc}</h1>
-                <div class="article-meta">
-                    <span>Por <strong>${escapeHtml(art.autor)}</strong></span>
-                    <span>•</span>
-                    <span>${escapeHtml(art.fecha)}</span>
-                    <span class="article-share-controls" data-share-controls hidden>
-                      <span aria-hidden="true">•</span>
-                      <button class="article-share" type="button" aria-label="Compartir artículo" title="Compartir artículo">
-                        <span data-icon="share" aria-hidden="true"></span>
-                      </button>
-                    </span>
-                    <span class="share-status" data-share-status role="status"></span>
-                </div>
+  const contenido = `<article class="article-layout article-story">
+            <a class="back-link" href="../articulos.html">&larr; Todos los artículos</a>
+            <header class="article-header${art.imagenIzquierda ? " photo-left" : ""}">
+              <figure class="article-featured-media">
+                <img src="../${escapeHtml(art.imagen)}" alt="" fetchpriority="high" style="object-position:${encuadre}">
+              </figure>
+              <div class="article-heading-text">
+                <a class="article-category" href="../articulos.html?categoria=${encodeURIComponent(art.categoria)}">${escapeHtml(art.categoria)}</a>
+                <h1${art.titulo.length > 78 ? ' class="long-title"' : ""}>${tituloEsc}</h1>
+              </div>
             </header>
 
+            <div class="article-meta">
+              <span class="article-byline">Por <strong>${escapeHtml(art.autor)}</strong></span>
+              <time datetime="${escapeHtml(art.fecha.split("/").reverse().join("-"))}">${escapeHtml(art.fecha)}</time>
+              <span class="article-share-controls" data-share-controls hidden>
+                <button class="article-share" type="button" aria-label="Compartir artículo">
+                  <span data-icon="share" aria-hidden="true"></span>Compartir
+                </button>
+              </span>
+              <span class="share-status" data-share-status role="status"></span>
+            </div>
             <div class="article-content">
-              <figure class="article-featured-media${art.imagenIzquierda ? " article-featured-media--left" : ""}">
-                <img src="../${escapeHtml(art.imagen)}" alt="${tituloEsc}">
-              </figure>
               ${parrafosHTML}
             </div>${navHTML}${relacionadosHTML}
         </article>`;
@@ -344,19 +343,6 @@ const paginasConVideos = [
 
 if (!fs.existsSync(OUTPUT_DIR)) fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
-// Limpiar HTML de artículos que ya no existen (evita basura acumulada)
-const idsActuales = new Set(preparados.map(a => a.id));
-if (fs.existsSync(OUTPUT_DIR)) {
-  fs.readdirSync(OUTPUT_DIR).forEach(file => {
-    if (!file.endsWith(".html")) return;
-    const id = file.replace(/\.html$/, "");
-    if (!idsActuales.has(id)) {
-      fs.unlinkSync(path.join(OUTPUT_DIR, file));
-      console.log(`🗑️  Eliminado articulos/${file} (ya no existe en articulos.json)`);
-    }
-  });
-}
-
 preparados.forEach((art, i) => {
   const prev = i > 0 ? preparados[i - 1] : null;
   const next = i < preparados.length - 1 ? preparados[i + 1] : null;
@@ -420,4 +406,8 @@ ${entradas.join("\n\n")}
 `;
 
 fs.writeFileSync(SITEMAP_PATH, sitemap, "utf8");
+// Solo exponer a la web una colección validada con sus páginas ya generadas.
+fs.writeFileSync(path.join(ROOT, "data", "articulos-publicados.json"),
+  JSON.stringify({ articulos }, null, 2) + "\n", "utf8");
+for (const file of retirados) fs.unlinkSync(path.join(OUTPUT_DIR, file));
 console.log(`✅ sitemap.xml regenerado con ${entradas.length} URLs`);

@@ -1,0 +1,91 @@
+// Ejecutar con node --test. Cada prueba genera la web en su propio directorio.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const os = require("node:os");
+const vm = require("node:vm");
+const { spawnSync } = require("node:child_process");
+
+const articulo = {
+  id: "primero", titulo: "La crónica", fecha: "01/12/2026", categoria: "Crónica",
+  imagen: "img/partido.jpg", contenido: "## Entradilla\n\nPrimer párrafo."
+};
+const otros = ["segundo", "tercero"].map(id => ({ ...articulo, id }));
+const video = {
+  id: "entrevista", titulo: "Entrevista", tipo: "Entrevista", imagen: articulo.imagen,
+  fecha: articulo.fecha, url: "https://youtu.be/12345678901", articulo: articulo.id
+};
+
+function sitio(t) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fanaticos-test-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const ruta = nombre => path.join(dir, nombre);
+  for (const nombre of ["scripts", "js", "index.html", "videos.html"]) {
+    fs.cpSync(path.join(__dirname, "..", nombre), ruta(nombre), { recursive: true });
+  }
+  fs.mkdirSync(ruta("data"));
+  const guardar = (nombre, datos) => fs.writeFileSync(ruta(nombre), JSON.stringify(datos));
+  const leer = nombre => fs.readFileSync(ruta(nombre), "utf8");
+  function generar(...args) {
+    const r = spawnSync(process.execPath, ["scripts/generar-articulos.js", ...args], { cwd: dir, encoding: "utf8" });
+    if (r.status !== 0) throw new Error(r.stderr || String(r.error));
+  }
+  guardar("data/articulos.json", { articulos: [articulo, ...otros] });
+  guardar("data/videos.json", { videos: [] });
+  generar();
+  return { ruta, guardar, leer, generar };
+}
+
+test("una colección incompleta o duplicada conserva toda la publicación anterior", t => {
+  const { ruta, guardar, leer, generar } = sitio(t);
+  const salidas = ["index.html", "videos.html", "sitemap.xml", "data/articulos-publicados.json",
+    ...[articulo, ...otros].map(a => "articulos/" + a.id + ".html")];
+  const original = salidas.map(leer);
+  for (const articulos of [undefined, null, {}, [], [null], [articulo], [articulo, articulo, ...otros],
+    [{ ...articulo, id: "ID erróneo" }, ...otros], [{ ...articulo, contenido: "" }, ...otros]]) {
+    guardar("data/articulos.json", { articulos });
+    assert.throws(() => generar(), /artículo|Identificador/);
+    assert.deepEqual(salidas.map(leer), original);
+  }
+  fs.writeFileSync(ruta("data/articulos.json"), '{"articulos":[');
+  assert.throws(() => generar(), /SyntaxError/);
+  assert.deepEqual(salidas.map(leer), original);
+});
+
+test("un artículo y el primer vídeo aparecen en las páginas y el sitemap, y se pueden retirar", t => {
+  const { guardar, leer, ruta, generar } = sitio(t);
+  const nuevo = { ...articulo, id: "nuevo", imagen_lado: "izquierda", titulo: "A & B" };
+  guardar("data/articulos.json", { articulos: [nuevo, articulo, ...otros] });
+  guardar("data/videos.json", { videos: [video] });
+  generar();
+  assert.match(leer("articulos/nuevo.html"), /A &amp; B/);
+  assert.match(leer("articulos/nuevo.html"), /photo-left/);
+  assert.equal(JSON.parse(leer("data/articulos-publicados.json")).articulos[0].id, nuevo.id);
+  assert.match(leer("videos/entrevista.html"), /articulos\/primero.html/);
+  for (const archivo of ["index.html", "videos.html", "sitemap.xml"]) {
+    assert.match(leer(archivo), /videos\/entrevista.html/);
+  }
+  guardar("data/articulos.json", { articulos: [articulo, ...otros] });
+  guardar("data/videos.json", { videos: [] });
+  generar();
+  assert.ok(!fs.existsSync(ruta("articulos/nuevo.html")));
+  assert.ok(!fs.existsSync(ruta("videos/entrevista.html")));
+  assert.doesNotMatch(leer("sitemap.xml"), /entrevista.html|nuevo.html/);
+  assert.match(leer("videos.html"), /Todavía no hay vídeos/);
+});
+
+test("la portada lee solo artículos publicados y los programas se actualizan por separado", async t => {
+  const { guardar, leer } = sitio(t);
+  const programa = { titulo: "Programa nuevo", fecha: articulo.fecha, link: "https://open.spotify.com/episode/123" };
+  guardar("data/programas.json", { programas: [programa] });
+  guardar("data/articulos.json", {});
+  const contexto = {
+    window: {}, Event, document: { addEventListener() {}, dispatchEvent() {} },
+    fetch: async nombre => ({ ok: true, json: async () => JSON.parse(leer(nombre)) })
+  };
+  vm.runInNewContext(leer("js/data.js"), contexto);
+  await Promise.all([contexto.cargarArticulos(), contexto.cargarProgramas()]);
+  assert.equal(contexto.window.ARTICULOS.length, 3);
+  assert.equal(contexto.window.PROGRAMAS[0].link, programa.link);
+});

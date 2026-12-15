@@ -1,6 +1,10 @@
 CMS.registerEventListener({
   name: "preSave",
   handler: ({ entry }) => {
+    if (entry.get("collection") === "articulos") {
+      validarArticulos(entry.getIn(["data", "articulos"])?.toJS());
+      return;
+    }
     if (entry.get("collection") !== "videos") return;
     const videos = entry.getIn(["data", "videos"]);
     videos?.forEach(item => {
