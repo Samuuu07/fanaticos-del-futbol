@@ -1,6 +1,17 @@
 {
   "videos": [
     {
+      "imagen_pos": "50% 1%",
+      "persona": "Jesús Areso",
+      "url": "https://www.instagram.com/reel/DZXH0cnM-JF/?dmpr=MXVrdjg0cnl0cGc3cA==",
+      "imagen": "img/img_4979.jpeg",
+      "tipo": "Entrevista",
+      "formato": "auto",
+      "titulo": "ENTREVISTA CON ARESO",
+      "id": "entrevista-con-areso",
+      "fecha": "16/12/2026"
+    },
+    {
       "imagen_pos": "center center",
       "persona": "Jesús Areso",
       "url": "https://www.instagram.com/reel/DZXH0cnM-JF/?dmpr=MXVrdjg0cnl0cGc3cA==",
