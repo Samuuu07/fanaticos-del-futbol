@@ -1,0 +1,65 @@
+@font-face{font-family:Oswald;src:url('./oswald/Oswald.ttf');font-weight:200 700;font-display:swap}
+:root{--rojo:#b41638;--linea:#e0e1e6;--gris:#646573;color:#19191f;background:#f4f4f6;font:15px "Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+header{background:#17171b;border-bottom:3px solid var(--rojo)}
+nav,main{max-width:1180px;padding:0 28px;margin:auto;display:flex}
+nav{height:70px;gap:14px;align-items:center;color:white}
+nav img{width:39px;background:white;border-radius:50%}
+strong,h1{font-family:Oswald,sans-serif}
+strong{font-size:21px}
+strong span{color:#f02b4c}
+small,.intro{font-size:11px;letter-spacing:1.2px;font-weight:700;color:var(--rojo);text-transform:uppercase}
+nav button{margin-left:auto;font-size:14px;color:#fff}
+nav button:hover{text-decoration:underline}
+main{align-items:flex-start;display:grid;grid-template-columns:1.3fr 1fr;gap:32px;margin:32px auto}
+.intro{display:flex;align-items:center;gap:14px;margin-top:3px}
+.marca{background:var(--rojo);width:5px;height:14px;box-shadow:8px 0 var(--rojo),16px 0 var(--rojo);transform:skew(-17deg);margin-right:15px}
+h1{font-size:clamp(34px,4vw,48px);line-height:1.2;margin:8px 0}
+p{color:var(--gris);line-height:1.5;margin:6px 0 20px}
+.card{background:white;border:1px solid var(--linea);border-radius:16px;padding:24px;min-width:0;box-shadow:0 5px 15px #10101a05}
+section{min-width:0}
+aside{position:sticky;top:15px}
+label,summary{font-size:15px;font-weight:650}
+summary{cursor:pointer}
+select,textarea,button{font:inherit;color:inherit}
+select,textarea{width:100%;margin-top:9px;padding:12px;border:1px solid #d4d4d9;border-radius:8px;background:white;line-height:1.5}
+textarea{resize:vertical}
+:focus-visible{outline:2px solid var(--rojo);outline-offset:2px}
+.mini,.row,.tabs,.acciones{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.mini{justify-content:flex-start;padding:18px 0;margin-bottom:20px;border-bottom:1px solid var(--linea)}
+.mini img{width:108px;aspect-ratio:1.55;border-radius:8px;object-fit:cover}
+h2{font-size:19px;line-height:1.25}
+.mini h2{margin-top:3px}
+button{border:none;background:none;cursor:pointer;font-weight:600;font-size:14px}
+.link,.acciones button{color:var(--rojo);padding:0}
+.link:hover,.acciones button:hover{text-decoration:underline}
+#contador{text-align:right;font-size:12px;color:var(--gris);margin:2px 0 14px}
+details{border-top:1px solid var(--linea);padding-top:16px}
+details p{font-size:13px;margin:5px 0 12px}
+article{white-space:pre-line;overflow:auto;max-height:210px;padding:15px;background:#f7f7f9;border-radius:8px;font:17px/1.53 Georgia,serif}
+::selection{background:#f9c5d0;color:#631029}
+.tabs{gap:4px;margin:16px 0;background:#f0f0f3;border-radius:10px;padding:4px}
+.tabs button{flex:1;padding:9px 0;border-radius:7px;color:var(--gris)}
+.tabs button[aria-pressed=true]{background:white;box-shadow:0 2px 5px #0001;color:var(--rojo)}
+.lienzo{display:grid;place-items:center;height:clamp(315px,55vh,580px);border-radius:10px;background:radial-gradient(#d5d5dd .8px,transparent 1px) 0 0/12px 12px,#f1f1f4;padding:16px;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+canvas{box-shadow:0 5px 17px #14141c33;max-width:100%;max-height:100%;grid-area:1/1;object-fit:contain}
+.lienzo p{grid-area:1/1;text-align:center;padding:12px}
+.lienzo p:empty{display:none}
+#guardar{display:block;color:white;text-align:center;text-decoration:none;font-weight:650;border-radius:8px;background:var(--rojo);padding:13px;margin:15px 0}
+#guardar:hover{background:#981431}
+#guardar:not([href]){opacity:.5;pointer-events:none}
+.acciones{justify-content:center;flex-wrap:wrap}
+@media(max-width:820px){main{grid-template-columns:100%;gap:16px;margin:20px auto;padding:0 14px}
+.card{padding:16px}
+nav{height:59px;padding:0 14px;gap:9px}
+strong{font-size:17px}
+nav button{font-size:12px}
+nav img{width:30px}
+.mini img{width:78px}
+.mini h2{font-size:16px}
+article{max-height:155px}
+aside{position:static}
+.lienzo{height:420px}}
+.fuentes{margin-top:0}
+[hidden]{display:none!important}
