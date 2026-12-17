@@ -15,6 +15,7 @@ function escapeHtml(value) {
 
 /* ---------- Iconos SVG reutilizables ---------- */
 const ICONS = {
+  heart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21 3.8 13A5.8 5.8 0 0 1 12 4.8 5.8 5.8 0 0 1 20.2 13Z"/></svg>`,
   news: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h4v4H7zM14 9h3m-3 4h3M7 16h10"/></svg>`,
   headphones: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="12" width="4.5" height="8" rx="2"/><rect x="16.5" y="12" width="4.5" height="8" rx="2"/></svg>`,
   search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>`,
@@ -180,7 +181,63 @@ function initBackToTop() {
   update();
 }
 
-/* ---------- Compartir un artículo ---------- */
+/* Miniaturas verticales y reproductores sociales */
+function initVideoCovers() {
+  document.querySelectorAll(".video-card .card-media img, .reel-cover img").forEach(img => {
+    function ajustar() {
+      const contenedor = img.parentElement;
+      if (!contenedor) return;
+      const vertical = img.naturalHeight > img.naturalWidth;
+      contenedor.classList.toggle("portrait-cover", vertical);
+      if (vertical && contenedor.matches(".reel-cover")) {
+        contenedor.style.setProperty("--portrait-ratio", Math.max(9 / 16, img.naturalWidth / img.naturalHeight));
+      }
+    }
+    if (img.complete) ajustar();
+    else img.addEventListener("load", ajustar, { once: true });
+  });
+}
+
+function initTikTok() {
+  const contenedor = document.querySelector(".video-tiktok");
+  const plantilla = contenedor?.querySelector("template");
+  if (!plantilla) return;
+  const portada = contenedor.querySelector(".reel-cover");
+  const reproductor = plantilla.content.querySelector("iframe").cloneNode();
+  // TikTok puede esperar al primer clic para enviar onPlayerReady.
+  // Mostramos los controles desde el inicio y limitamos solo la espera de carga.
+  const espera = setTimeout(mostrarPortada, 15000);
+  function cargado() {
+    clearTimeout(espera);
+  }
+  function mostrarPortada() {
+    clearTimeout(espera);
+    window.removeEventListener("message", recibir);
+    reproductor.remove();
+    portada.hidden = false;
+  }
+  function recibir(evento) {
+    if (evento.origin !== "https://www.tiktok.com" || evento.source !== reproductor.contentWindow) return;
+    switch (evento.data?.type) {
+      case "onPlayerReady":
+      case "onStateChange":
+      case "onCurrentTime":
+        cargado();
+        break;
+      case "onPlayerError":
+      case "onError":
+        mostrarPortada();
+        break;
+    }
+  }
+  window.addEventListener("message", recibir);
+  reproductor.addEventListener("load", cargado, { once: true });
+  reproductor.addEventListener("error", mostrarPortada, { once: true });
+  portada.hidden = true;
+  contenedor.append(reproductor);
+}
+
+/* ---------- Compartir un artículo o Reel ---------- */
 function initArticleShare() {
   const controls = document.querySelector("[data-share-controls]");
   if (!controls) return;
@@ -270,13 +327,14 @@ function articleCardHTML(a) {
 
 /* ---------- Fila de programa ---------- */
 function programRowHTML(p) {
-  const platform = /^https:\/\/open\.spotify\.com\//i.test(p.link) ? " en Spotify" : "";
+  const integrado = typeof episodioSpotify === "function" && episodioSpotify(p.link);
+  const etiqueta = integrado ? "Escuchar" : "Escuchar ↗";
   return `
     <div class="program-row reveal">
     <div class="program-thumb"><img src="${escapeHtml(imagenParaWeb(p.imagen))}" alt="" loading="lazy" style="object-position:${escapeHtml(p.imagen_pos || 'center 20%')}"></div>
-    <div class="program-date">${escapeHtml(p.fecha)}</div>
+    <div class="program-date"><span class="soundwave" aria-hidden="true"></span>${escapeHtml(p.fecha)}</div>
     <h3 class="program-title">${escapeHtml(p.titulo)}</h3>
-    <a class="program-listen" href="${escapeHtml(p.link)}" target="_blank" rel="noopener" title="Escuchar${platform} (se abre en una pestaña nueva)">${ICONS.play}<span>Escuchar<span class="platform">${platform}</span></span><span class="sr-only"> ${escapeHtml(p.titulo)} (enlace externo, se abre en una pestaña nueva)</span></a>
+    <a class="program-listen" href="${escapeHtml(p.link)}" target="_blank" rel="noopener">${ICONS.play}<span>${etiqueta}</span><span class="sr-only"> ${escapeHtml(p.titulo)}${integrado ? " en esta página" : " (nueva pestaña)"}</span></a>
     </div>
   `;
 }
@@ -290,7 +348,7 @@ function renderArticlesGrid(selector, limit) {
     return;
   }
   const ARTICULOS = window.ARTICULOS || [];
-  const items = limit ? ARTICULOS.slice(0, limit) : ARTICULOS;
+  const items = limit ? [...ARTICULOS].sort((a, b) => fechaOrdenable(b.fecha).localeCompare(fechaOrdenable(a.fecha))).slice(0, limit) : ARTICULOS;
   el.innerHTML = items.length ? items.map(articleCardHTML).join("") : `<p class="empty-state">Todavía no hay artículos publicados.</p>`;
 }
 
@@ -404,13 +462,33 @@ document.addEventListener("DOMContentLoaded", () => {
   initPhotoViewer();
   initBackToTop();
   initArticleShare();
+  initVideoCovers();
+  initTikTok();
   initVideoFilters();
 });
 
+// Cada columna se muestra en cuanto llegan sus datos, aunque la otra siga cargando.
+function alCargarLista(selector, evento, renderizar) {
+  const lista = document.querySelector(selector);
+  if (!lista) return;
+  lista.setAttribute("aria-busy", "true");
+  const espera = setTimeout(() => {
+    const cantidad = lista.matches(".programs-list") ? 5 : 3;
+    lista.innerHTML = '<div class="skeleton" aria-hidden="true"></div>'.repeat(cantidad);
+  }, 180);
+  document.addEventListener(evento, () => {
+    clearTimeout(espera);
+    renderizar();
+    lista.removeAttribute("aria-busy");
+  }, { once: true });
+}
+
+alCargarLista("[data-articles-grid]", "articulosListos", () => {
+  renderArticlesGrid("[data-articles-grid]", Number(document.body.dataset.articlesLimit));
+  initArticleFilters();
+});
+alCargarLista("[data-programs-list]", "programasListos", () => renderProgramsList("[data-programs-list]"));
 document.addEventListener("datosListos", () => {
   renderTicker();
-  renderArticlesGrid("[data-articles-grid]", document.body.dataset.articlesLimit ? Number(document.body.dataset.articlesLimit) : null);
-  renderProgramsList("[data-programs-list]");
-  initArticleFilters();
   initReveal();
 });

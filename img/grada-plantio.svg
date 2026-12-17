@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 156" fill="none">
+  <defs>
+    <pattern id="asientos" width="6" height="5" patternUnits="userSpaceOnUse">
+      <rect x="1" y="1" width="4.5" height="3" rx=".7" fill="#82898a"/>
+    </pattern>
+    <pattern id="vigas" width="72" height="40" patternUnits="userSpaceOnUse" y="37">
+      <path d="M0 0l36 19L72 0M36 19v21M0 19L36 0l36 19M0 20h72" stroke="#656c6e"/>
+      <path d="M36 19v21" stroke="#777e80" stroke-width="4"/>
+    </pattern>
+    <pattern id="focos" width="24" height="10" patternUnits="userSpaceOnUse">
+      <path d="M12 5h6v4h-6z" fill="#c6cbcc"/>
+    </pattern>
+    <g id="fondo">
+      <path d="M0 0l245 35 27 33H0z" fill="#272b2e" stroke="#737b7d"/>
+      <path d="M0 10l236 31 36 27H0M0 26l221 21 51 21M0 48l210 6 62 14M20 3l90 63M116 17l62 49M192 28l39 39" stroke="#505759" stroke-width="2"/>
+      <path d="M0 73h268l-38 61L0 152z" fill="url(#asientos)"/>
+      <path d="M100 72l-28 76M200 72l-32 70" stroke="#24282a" stroke-width="12"/>
+      <path d="M0 146l246-15M0 153l246-16M0 107l250-9" stroke="#777e80" stroke-width="2"/>
+      <path d="M217 147v-34" stroke="#d7d9d8" stroke-width="2"/>
+      <path d="M218 113l20 6-20 6z" fill="#e13952"/>
+    </g>
+    <g id="escalera" fill="#1b1e20">
+      <path d="M-5 72H5v22h-10zM-12 94h24v18h-24zM-6 112H6v19H-6z"/>
+      <path d="M-5 76H5m-10 5H5m-10 5H5m-10 5H5m-11 25H6m-12 5H6m-12 5H6" stroke="#666d70"/>
+    </g>
+  </defs>
+  <use href="#fondo"/>
+  <use href="#fondo" transform="translate(1280) scale(-1 1)"/>
+  <path d="M244 33h792l-29 37H273z" fill="#24282a"/>
+  <path d="M244 34h792l-29 36H273z" fill="url(#vigas)" stroke="#71787a"/>
+  <path d="M244 33h792M270 70h740" stroke="#919798" stroke-width="3"/>
+  <path d="M244 24h792v7H244z" fill="url(#focos)"/>
+  <path d="M270 73h740l38 57H232z" fill="url(#asientos)"/>
+  <g stroke="#191d20" stroke-width="8" stroke-linejoin="bevel" transform="translate(340 81)">
+    <path d="M-16 0h25l6 5v4l-6 5h-25m25 0 7 5v5l-6 5h-26V0M104-3v26l6 6h20l6-6V-3M224 33V0h25l6 5v5l-6 6h-24m15 0 17 16M376 0h-26l-6 6v17l6 6h22V15h-13M470 0h20l6 6v17l-6 6h-20l-6-6V6zM616 0h-27l-5 5v5l5 4h21l6 5v5l-5 5h-27"/>
+  </g>
+  <use href="#escalera" x="400"/><use href="#escalera" x="520"/><use href="#escalera" x="640"/>
+  <use href="#escalera" x="760"/><use href="#escalera" x="880"/>
+  <path d="M242 115h796M231 132h818M228 137h824M216 146h848M640 139v17" stroke="#7b8385"/>
+  <ellipse cx="640" cy="155" rx="105" ry="7" stroke="#7b8385"/>
+</svg>

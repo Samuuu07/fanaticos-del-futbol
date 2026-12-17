@@ -40,12 +40,16 @@ function prepararVideos(data) {
   return videos.sort((a, b) => b.fechaISO.localeCompare(a.fechaISO));
 }
 
-function tarjeta(video, portada) {
-  const pos = /^(?:center|left|right|\d{1,3}%)(?: (?:center|top|bottom|\d{1,3}%))?$/.test(
+function posicionMiniatura(video) {
+  return /^(?:center|left|right|\d{1,3}%)(?: (?:center|top|bottom|\d{1,3}%))?$/.test(
     video.imagen_pos
   )
     ? video.imagen_pos
     : "center center";
+}
+
+function tarjeta(video, portada) {
+  const pos = posicionMiniatura(video);
   const filtro = portada ? "" : ` data-category="${escapeHtml(video.tipo)}" data-search-text="${escapeHtml([video.titulo, video.tipo, video.persona, video.descripcion].filter(Boolean).join(" "))}"`;
   return `<a class="card video-card" href="videos/${video.id}.html"${filtro}>
           <div class="card-media">
@@ -120,21 +124,27 @@ function htmlReproductor(video) {
               referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
           </div>`;
 
-    case "instagram":
-      // El embed oficial ajusta su altura al Reel y a los controles de la publicación.
+    case "instagram": {
+      // Instagram sustituye la cita por su reproductor y ajusta la altura a la publicación.
+      const reel = video.instagramPermalink.includes("/reel/");
       return `<div class="${clase} video-instagram">
             <blockquote class="instagram-media" data-instgrm-permalink="${escapeHtml(video.instagramPermalink)}" data-instgrm-version="14">
-              <a href="${escapeHtml(video.instagramPermalink)}" aria-label="Ver en Instagram: ${titulo}">
+              ${reel ? portadaSocial(video) : `<a href="${escapeHtml(video.instagramPermalink)}" aria-label="Ver en Instagram: ${titulo}">
                 <img src="../${escapeHtml(imagenParaWeb(video.imagen))}" alt="">
-              </a>
+              </a>`}
             </blockquote>
           </div>
           <script async src="https://www.instagram.com/embed.js"></script>`;
+    }
 
     case "tiktok":
-      return `<div class="${clase}">
-            <iframe src="https://www.tiktok.com/player/v1/${video.tiktokId}" title="${titulo}"
-              referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen" allowfullscreen></iframe>
+      // La portada funciona incluso sin JavaScript o si aún no se ha resuelto el enlace.
+      return `<div class="${clase} video-tiktok">
+            ${portadaSocial(video)}
+            ${video.tiktokId ? `<template>
+              <iframe src="https://www.tiktok.com/player/v1/${video.tiktokId}" title="${titulo}"
+                referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>
+            </template>` : ""}
           </div>`;
 
     default:
@@ -142,14 +152,53 @@ function htmlReproductor(video) {
   }
 }
 
-function contenidoVideo(video, articulo) {
+function portadaSocial(video) {
+  return `<a class="reel-cover" href="${escapeHtml(video.enlaceExterno)}" target="_blank" rel="noopener">
+              <img src="../${escapeHtml(imagenParaWeb(video.imagen))}" alt="" style="--card-focus:${posicionMiniatura(video)}">
+              <span class="reel-open"><span data-icon="${video.origen}" aria-hidden="true"></span>${escapeHtml(video.etiquetaExterna)}<span data-icon="external" aria-hidden="true"></span></span>
+            </a>`;
+}
+
+function fichaSocial(video, perfil) {
+  const plataforma = video.origen === "instagram" ? "Instagram" : "TikTok";
+  return `<a class="back-link" href="../videos.html">← Vídeos y entrevistas</a>
+          <div class="reel-feature">
+            <header class="article-header">
+              <div class="reel-meta">
+                <span class="eyebrow">${escapeHtml(video.tipo)}</span>
+                <time datetime="${video.fechaISO}">${escapeHtml(video.fecha)}</time>
+              </div>
+              <h1>${escapeHtml(video.titulo)}</h1>
+              ${video.persona ? `<p class="reel-guest">Con <strong>${escapeHtml(video.persona)}</strong></p>` : ""}
+            </header>
+            <div class="reel-stage">${htmlReproductor(video)}</div>
+            <div class="reel-details">${video.descripcion ? `\n              <p class="video-description">${escapeHtml(video.descripcion)}</p>` : ""}
+              <div class="reel-actions">
+                <a href="${escapeHtml(video.enlaceExterno)}" target="_blank" rel="noopener" aria-label="Ver Me gusta y comentarios en ${plataforma}">
+                  <span data-icon="heart" aria-hidden="true"></span>Me gusta y comentarios <span data-icon="external" aria-hidden="true"></span>
+                </a>
+                <span data-share-controls hidden><button type="button"><span data-icon="share" aria-hidden="true"></span>Compartir</button></span>
+                <span class="share-status" data-share-status role="status"></span>
+              </div>
+              ${perfil ? `<a class="reel-profile" href="${escapeHtml(perfil)}" target="_blank" rel="noopener" aria-label="Seguir a Fanáticos del Fútbol en ${plataforma}">
+                <img src="../img/fanaticos-marca.webp" width="40" height="40" alt="">
+                <strong>Fanáticos del Fútbol</strong>
+                <span><span data-icon="${video.origen}" aria-hidden="true"></span>Seguir</span>
+              </a>` : ""}
+            </div>
+          </div>`;
+}
+
+function contenidoVideo(video, articulo, redes = {}) {
   const titulo = escapeHtml(video.titulo);
   const enlace =
     video.enlaceExterno && video.etiquetaExterna
       ? `<a class="section-link" href="${escapeHtml(video.enlaceExterno)}" target="_blank" rel="noopener">${escapeHtml(video.etiquetaExterna)}</a>`
       : "";
 
-  return `<article class="article-layout video-story">
+  const ficha = video.formato === "vertical" && (video.origen === "tiktok" ||
+    (video.origen === "instagram" && video.instagramPermalink.includes("/reel/")));
+  const principal = ficha ? fichaSocial(video, redes[video.origen]) : `
           <header class="article-header">
             <a class="back-link" href="../videos.html">Volver a vídeos y entrevistas</a>
             <span class="eyebrow">${escapeHtml(video.tipo)}</span>
@@ -160,7 +209,10 @@ function contenidoVideo(video, articulo) {
           </header>
           ${htmlReproductor(video)}
           ${enlace}
-          ${video.descripcion ? `<p class="video-description">${escapeHtml(video.descripcion)}</p>` : ""}
+          ${video.descripcion ? `<p class="video-description">${escapeHtml(video.descripcion)}</p>` : ""}`;
+
+  return `<article class="article-layout video-story${ficha ? " reel-story" : ""}">
+          ${principal}
           ${video.transcripcion ? `<details class="video-transcript"><summary>Leer la transcripción</summary><p>${escapeHtml(video.transcripcion)}</p></details>` : ""}
           ${articulo ? `<p class="video-related">Artículo relacionado · <a class="section-link" href="../articulos/${articulo.id}.html">${escapeHtml(articulo.titulo)}</a></p>` : ""}
         </article>`;

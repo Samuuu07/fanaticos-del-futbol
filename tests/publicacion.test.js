@@ -61,6 +61,8 @@ test("un artículo y el primer vídeo aparecen en las páginas y el sitemap, y s
   generar();
   assert.match(leer("articulos/nuevo.html"), /A &amp; B/);
   assert.match(leer("articulos/nuevo.html"), /photo-left/);
+  assert.match(leer("articulos/nuevo.html"), /data-category="Crónica"/);
+  assert.match(leer("index.html"), /src="js\/radio.js"/);
   assert.equal(JSON.parse(leer("data/articulos-publicados.json")).articulos[0].id, nuevo.id);
   assert.match(leer("videos/entrevista.html"), /articulos\/primero.html/);
   const indice = leer("index.html").match(/id="videos-semana">([^<]+)<\/script>/);
@@ -76,6 +78,36 @@ test("un artículo y el primer vídeo aparecen en las páginas y el sitemap, y s
   assert.doesNotMatch(leer("sitemap.xml"), /entrevista.html|nuevo.html/);
   assert.doesNotMatch(leer("index.html"), /videos-semana|entrevista.html/);
   assert.match(leer("videos.html"), /Todavía no hay vídeos/);
+});
+
+test("los Reels usan la ficha propia y conviven con entradas de Instagram, TikTok y MP4", t => {
+  const { guardar, leer, generar } = sitio(t);
+  const reel = {
+    ...video, id: "reel", titulo: "Rueda & entrevista", url: "https://www.instagram.com/reel/ABC_123-45/?igsh=abc",
+    imagen_pos: "20% 11%", transcripcion: "Texto <original>"
+  };
+  guardar("data/videos.json", { videos: [
+    reel,
+    { ...video, id: "tiktok", url: "https://www.tiktok.com/@equipo/video/1234567890" },
+    { ...video, id: "post", url: "https://www.instagram.com/p/ABC_123-45/" },
+    { ...video, id: "local", url: "", archivo: "media/videos/partido.mp4" }
+  ] });
+  generar();
+  const pagina = leer("videos/reel.html");
+  assert.match(pagina, /class="reel-feature"[\s\S]+<h1>Rueda &amp; entrevista<\/h1>[\s\S]+class="reel-stage"/);
+  assert.match(pagina, /href="https:\/\/www.instagram.com\/reel\/ABC_123-45\/"/);
+  assert.match(pagina, /Rueda &amp; entrevista/);
+  assert.match(pagina, /--card-focus:20% 11%/);
+  assert.match(pagina, /Texto &lt;original&gt;/);
+  assert.match(pagina, /articulos\/primero.html/);
+  assert.doesNotMatch(pagina, /reel\/ABC_123-45\/\?|reel-dialog/);
+  assert.match(pagina, /instagram\.com\/embed\.js/);
+  assert.match(leer("videos/post.html"), /instagram.com\/embed.js/);
+  assert.match(leer("videos/tiktok.html"), /class="reel-feature"[\s\S]*class="reel-stage"[\s\S]*Ver en TikTok/);
+  assert.match(leer("videos/tiktok.html"), /tiktok.com\/player\/v1\/1234567890/);
+  assert.match(leer("videos/local.html"), /<video src="\.\.\/media\/videos\/partido\.mp4"/);
+  const indice = JSON.parse(leer("index.html").match(/id="videos-semana">([^<]+)<\/script>/)[1]);
+  assert.deepEqual(indice.map(v => v.id), ["reel", "tiktok", "post", "local"]);
 });
 
 test("la portada lee solo artículos publicados y los programas se actualizan por separado", async t => {

@@ -4,7 +4,7 @@
  *   - archivo local  → campo "archivo" (ej: "videos/entrevista.mp4")
  *   - YouTube        → url de youtube.com / youtu.be / shorts
  *   - Instagram Reel → url de instagram.com/reel/ o /p/
- *   - TikTok         → url de tiktok.com/@user/video/ID
+ *   - TikTok         → enlace completo o corto (vm, vt, /t/)
  *
  * El formato (vertical / horizontal) se detecta automáticamente:
  *   - Instagram y TikTok → siempre vertical
@@ -13,6 +13,12 @@
  *   - Archivo local      → proporciones originales
  * Si el usuario pone "formato" a mano, ese valor tiene prioridad.
  */
+function enlaceCortoTikTok(url) {
+  if (url.protocol !== "https:" || url.port || url.username || url.password) return false;
+  if (["vm.tiktok.com", "vt.tiktok.com"].includes(url.hostname)) return /^\/[A-Za-z0-9_-]{5,64}\/?$/.test(url.pathname);
+  return ["www.tiktok.com", "tiktok.com"].includes(url.hostname) && /^\/t\/[A-Za-z0-9_-]{5,64}\/?$/.test(url.pathname);
+}
+
 function resolverOrigen(video) {
   // 1. Archivo original subido al repositorio
   if (video.archivo) {
@@ -45,7 +51,9 @@ function resolverOrigen(video) {
 
   let source;
   try {
-    source = new URL(video.url.trim());
+    const texto = video.url.trim();
+    const sinEsquema = /^(?:(?:vt|vm)\.tiktok\.com\/|(?:www\.)?tiktok\.com\/t\/)/i.test(texto);
+    source = new URL(sinEsquema ? "https://" + texto : texto);
   } catch {
     throw new Error(`URL inválida en el vídeo "${video.id}": ${video.url}`);
   }
@@ -110,6 +118,12 @@ function resolverOrigen(video) {
 
   // 4. TikTok → siempre vertical
   if (host === "tiktok.com" || host.endsWith(".tiktok.com")) {
+    if (enlaceCortoTikTok(source)) {
+      return {
+        origen: "tiktok", cortoTikTok: source.origin + source.pathname,
+        enlaceExterno: source.href, etiquetaExterna: "Ver en TikTok", formatoDetectado: "vertical"
+      };
+    }
     let videoId = null;
     const videoIdx = segments.indexOf("video");
     if (videoIdx >= 0 && segments[videoIdx + 1]) {
@@ -123,7 +137,7 @@ function resolverOrigen(video) {
     }
     if (!videoId || !/^\d+$/.test(videoId)) {
       throw new Error(
-        `Enlace de TikTok no válido en "${video.id}". Usa el enlace completo del vídeo (ej: https://www.tiktok.com/@usuario/video/1234567890).`
+        `Enlace de TikTok no válido en "${video.id}". Pega el enlace corto o completo del vídeo.`
       );
     }
     const permalink = source.href;
@@ -144,4 +158,4 @@ function resolverOrigen(video) {
 }
 
 // El editor y el generador validan exactamente los mismos valores.
-if (typeof module !== "undefined" && module.exports) module.exports = { resolverOrigen };
+if (typeof module !== "undefined" && module.exports) module.exports = { resolverOrigen, enlaceCortoTikTok };

@@ -21,6 +21,7 @@ const { escapeHtml } = require("./html");
 const { validarArticulos } = require("../js/validar-articulos");
 const { imagenParaWeb } = require("../js/imagenes");
 const { prepararVideos, contenidoVideo, tarjetasVideo, actualizarBloque } = require("./videos");
+const { completarTikToks } = require("./tiktok");
 const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -333,71 +334,73 @@ function paginaDetalle({ canonical, imagenAbs, tituloEsc, resumenEsc, bodyClass,
 }
 
 /* ---------- Generar los HTML ---------- */
-const videos = prepararVideos(JSON.parse(fs.readFileSync(path.join(ROOT, "data", "videos.json"), "utf8")));
-const archivoVideos = tarjetasVideo(videos, false);
-const portadaVideos = tarjetasVideo(videos, true);
-const paginasConVideos = [
-  [path.join(ROOT, "videos.html"), archivoVideos],
-  [path.join(ROOT, "index.html"), portadaVideos]
-].map(([archivo, bloque]) => [archivo, actualizarBloque(fs.readFileSync(archivo, "utf8"), bloque)]);
+async function generar() {
+  const videos = prepararVideos(JSON.parse(fs.readFileSync(path.join(ROOT, "data", "videos.json"), "utf8")));
+  const archivoVideos = tarjetasVideo(videos, false);
+  const portadaVideos = tarjetasVideo(videos, true);
+  const paginasConVideos = [
+    [path.join(ROOT, "videos.html"), archivoVideos],
+    [path.join(ROOT, "index.html"), portadaVideos]
+  ].map(([archivo, bloque]) => [archivo, actualizarBloque(fs.readFileSync(archivo, "utf8"), bloque)]);
 
-if (!fs.existsSync(OUTPUT_DIR)) fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+  const carpetaVideos = path.join(ROOT, "videos");
+  await completarTikToks(videos, path.join(carpetaVideos, "tiktok.json"));
+  if (!fs.existsSync(OUTPUT_DIR)) fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
-preparados.forEach((art, i) => {
-  const prev = i > 0 ? preparados[i - 1] : null;
-  const next = i < preparados.length - 1 ? preparados[i + 1] : null;
-  const relacionados = preparados
-    .filter(candidato => art.categoria && candidato.categoria === art.categoria && candidato !== art && candidato !== prev && candidato !== next)
-    .slice(0, 2);
-  const html = articuloHTML(art, prev, next, relacionados);
-  fs.writeFileSync(path.join(OUTPUT_DIR, `${art.id}.html`), html, "utf8");
-});
-console.log(`✅ Generados ${preparados.length} artículos en /articulos`);
-
-/* ---------- Páginas de vídeo y colecciones ---------- */
-const carpetaVideos = path.join(ROOT, "videos");
-fs.mkdirSync(carpetaVideos, { recursive: true });
-const archivosVideos = new Set();
-for (const video of videos) {
-  const archivo = video.id + ".html";
-  archivosVideos.add(archivo);
-  const html = paginaDetalle({
-    canonical: absoluteUrl("videos/" + archivo),
-    imagenAbs: absoluteUrl(video.imagen),
-    tituloEsc: escapeHtml(video.titulo),
-    resumenEsc: escapeHtml(video.descripcion || video.titulo),
-    bodyClass: "video-detail",
-    contenido: contenidoVideo(video, preparados.find(art => art.id === video.articulo)),
-    esVideo: true
+  preparados.forEach((art, i) => {
+    const prev = i > 0 ? preparados[i - 1] : null;
+    const next = i < preparados.length - 1 ? preparados[i + 1] : null;
+    const relacionados = preparados
+      .filter(candidato => art.categoria && candidato.categoria === art.categoria && candidato !== art && candidato !== prev && candidato !== next)
+      .slice(0, 2);
+    const html = articuloHTML(art, prev, next, relacionados);
+    fs.writeFileSync(path.join(OUTPUT_DIR, `${art.id}.html`), html, "utf8");
   });
-  fs.writeFileSync(path.join(carpetaVideos, archivo), html, "utf8");
-}
-for (const file of fs.readdirSync(carpetaVideos)) {
-  if (file.endsWith(".html") && !archivosVideos.has(file)) fs.unlinkSync(path.join(carpetaVideos, file));
-}
-for (const [archivo, html] of paginasConVideos) {
-  fs.writeFileSync(archivo, html, "utf8");
-}
+  console.log(`✅ Generados ${preparados.length} artículos en /articulos`);
 
-/* ---------- Generar sitemap.xml ---------- */
-function urlEntry(loc, changefreq, priority) {
-  return `  <url>
+  /* ---------- Páginas de vídeo y colecciones ---------- */
+  fs.mkdirSync(carpetaVideos, { recursive: true });
+  const archivosVideos = new Set();
+  for (const video of videos) {
+    const archivo = video.id + ".html";
+    archivosVideos.add(archivo);
+    const html = paginaDetalle({
+      canonical: absoluteUrl("videos/" + archivo),
+      imagenAbs: absoluteUrl(video.imagen),
+      tituloEsc: escapeHtml(video.titulo),
+      resumenEsc: escapeHtml(video.descripcion || video.titulo),
+      bodyClass: "video-detail",
+      contenido: contenidoVideo(video, preparados.find(art => art.id === video.articulo), REDES),
+      esVideo: true
+    });
+    fs.writeFileSync(path.join(carpetaVideos, archivo), html, "utf8");
+  }
+  for (const file of fs.readdirSync(carpetaVideos)) {
+    if (file.endsWith(".html") && !archivosVideos.has(file)) fs.unlinkSync(path.join(carpetaVideos, file));
+  }
+  for (const [archivo, html] of paginasConVideos) {
+    fs.writeFileSync(archivo, html, "utf8");
+  }
+
+  /* ---------- Generar sitemap.xml ---------- */
+  function urlEntry(loc, changefreq, priority) {
+    return `  <url>
     <loc>${loc}</loc>
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
   </url>`;
-}
+  }
 
-const entradas = [
-  urlEntry(`${SITE_URL}/`, "weekly", "1.0"),
-  urlEntry(`${SITE_URL}/articulos.html`, "weekly", "0.8"),
-  urlEntry(`${SITE_URL}/programas.html`, "weekly", "0.7"),
-  urlEntry(`${SITE_URL}/videos.html`, "weekly", "0.7"),
-  ...videos.map(v => urlEntry(absoluteUrl(`videos/${v.id}.html`), "monthly", "0.6")),
-  ...preparados.map(a => urlEntry(absoluteUrl(`articulos/${a.id}.html`), "monthly", "0.6"))
-];
+  const entradas = [
+    urlEntry(`${SITE_URL}/`, "weekly", "1.0"),
+    urlEntry(`${SITE_URL}/articulos.html`, "weekly", "0.8"),
+    urlEntry(`${SITE_URL}/programas.html`, "weekly", "0.7"),
+    urlEntry(`${SITE_URL}/videos.html`, "weekly", "0.7"),
+    ...videos.map(v => urlEntry(absoluteUrl(`videos/${v.id}.html`), "monthly", "0.6")),
+    ...preparados.map(a => urlEntry(absoluteUrl(`articulos/${a.id}.html`), "monthly", "0.6"))
+  ];
 
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 
 ${entradas.join("\n\n")}
@@ -405,9 +408,15 @@ ${entradas.join("\n\n")}
 </urlset>
 `;
 
-fs.writeFileSync(SITEMAP_PATH, sitemap, "utf8");
-// Solo exponer a la web una colección validada con sus páginas ya generadas.
-fs.writeFileSync(path.join(ROOT, "data", "articulos-publicados.json"),
-  JSON.stringify({ articulos }, null, 2) + "\n", "utf8");
-for (const file of retirados) fs.unlinkSync(path.join(OUTPUT_DIR, file));
-console.log(`✅ sitemap.xml regenerado con ${entradas.length} URLs`);
+  fs.writeFileSync(SITEMAP_PATH, sitemap, "utf8");
+  // Solo exponer a la web una colección validada con sus páginas ya generadas.
+  fs.writeFileSync(path.join(ROOT, "data", "articulos-publicados.json"),
+    JSON.stringify({ articulos }, null, 2) + "\n", "utf8");
+  for (const file of retirados) fs.unlinkSync(path.join(OUTPUT_DIR, file));
+  console.log(`✅ sitemap.xml regenerado con ${entradas.length} URLs`);
+}
+
+generar().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

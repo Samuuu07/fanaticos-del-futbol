@@ -143,7 +143,7 @@ collections:
                 name: "url"
                 widget: "string"
                 required: false
-                hint: "Pega un enlace de YouTube o Shorts, de una publicación o Reel de Instagram, o el enlace completo de TikTok (@usuario/video/número). Para usar un enlace, deja vacío el archivo."
+                hint: "Pega un enlace de YouTube o Shorts, de una publicación o Reel de Instagram, o el enlace corto o completo de TikTok. Para usar un enlace, deja vacío el archivo."
               - label: "Formato del reproductor"
                 name: "formato"
                 widget: "select"
