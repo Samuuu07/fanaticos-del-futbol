@@ -57,7 +57,14 @@
 
     <main id="article-main">
         <article class="article-layout video-story reel-story">
-          <a class="back-link" href="../videos.html">← Vídeos y entrevistas</a>
+          <div class="video-tools">
+            <a class="back-link" href="../videos.html">← Vídeos y entrevistas</a>
+            <nav class="video-pager" aria-label="Navegar por los vídeos">
+            <a rel="prev" href="preguntas-rapidas-con-berjon.html" title="Preguntas rápidas con Saúl Berjón">← Anterior</a>
+            <span class="pager-count">5 / 5</span>
+            <span aria-hidden="true"></span>
+          </nav>
+          </div>
           <div class="reel-feature">
             <header class="article-header">
               <div class="reel-meta">
@@ -137,6 +144,7 @@
     </footer>
 
     <script src="../js/main.js"></script>
+    <script src="../js/visor-videos.js"></script>
 </body>
 
 </html>

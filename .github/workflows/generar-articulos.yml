@@ -6,6 +6,7 @@ on:
     paths:
       - "data/articulos.json"
       - "data/videos.json"
+      - "data/programas.json"
       - "scripts/**"
       - "js/validar-articulos.js"
       - "js/origen-video.js"
@@ -43,7 +44,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add articulos/ videos/ data/articulos-publicados.json index.html videos.html sitemap.xml
+          git add articulos/ videos/ data/articulos-publicados.json data/novedades.json index.html videos.html sitemap.xml
           if git diff --staged --quiet; then
             echo "Sin cambios que publicar."
           else

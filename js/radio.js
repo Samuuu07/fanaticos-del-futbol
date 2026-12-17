@@ -43,9 +43,25 @@ function iniciarRadio() {
     <div class="player-content"></div>`;
   const contenido = panel.querySelector(".player-content");
   const cerrar = panel.querySelector("button");
+  let sonando = null;
+  function indicarReproduccion(id) {
+    if (sonando === id) return;
+    sonando = id;
+    function actualizar(elemento, activo) {
+      if (!elemento || elemento.classList.contains("is-playing") === activo) return;
+      const onda = elemento.querySelector(".soundwave");
+      if (activo && onda && !onda.children.length) onda.innerHTML = "<i></i>".repeat(7);
+      elemento.classList.toggle("is-playing", activo);
+    }
+    actualizar(panel, Boolean(id));
+    document.querySelectorAll(".program-listen").forEach(enlace => {
+      actualizar(enlace.closest(".program-row"), Boolean(id) && episodioSpotify(enlace.href) === id);
+    });
+  }
   function detener() {
     const anterior = actual;
     actual = null;
+    indicarReproduccion(null);
     anterior?.control?.destroy();
     contenido.replaceChildren();
   }
@@ -67,6 +83,12 @@ function iniciarRadio() {
       api.createController(contenido.lastElementChild, opciones, control => {
         if (actual !== episodio) return control.destroy();
         episodio.control = control;
+        control.addListener("playback_update", ({ data }) => {
+          if (actual !== episodio) return;
+          const activo = data?.isPaused === false && !data.isBuffering &&
+            (!data.duration || data.position < data.duration);
+          indicarReproduccion(activo ? id : null);
+        });
         control.addListener("ready", () => {
           if (actual !== episodio) return;
           contenido.querySelector('[role="status"]')?.remove();

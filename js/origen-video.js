@@ -157,5 +157,14 @@ function resolverOrigen(video) {
   );
 }
 
-// El editor y el generador validan exactamente los mismos valores.
-if (typeof module !== "undefined" && module.exports) module.exports = { resolverOrigen, enlaceCortoTikTok };
+// Ignorar parámetros de seguimiento y variantes de la misma URL.
+function claveVideo(origen) {
+  switch (origen.origen) {
+    case "instagram": return "ig:" + origen.instagramPermalink.split("/")[4];
+    case "youtube": return "yt:" + origen.youtubeId;
+    case "tiktok": return "tt:" + (origen.tiktokId || origen.cortoTikTok.replace(/\/$/, ""));
+    default: return "archivo:" + origen.archivo;
+  }
+}
+
+if (typeof module !== "undefined" && module.exports) module.exports = { resolverOrigen, enlaceCortoTikTok, claveVideo };

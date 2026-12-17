@@ -51,7 +51,7 @@ function posicionMiniatura(video) {
 function tarjeta(video, portada) {
   const pos = posicionMiniatura(video);
   const filtro = portada ? "" : ` data-category="${escapeHtml(video.tipo)}" data-search-text="${escapeHtml([video.titulo, video.tipo, video.persona, video.descripcion].filter(Boolean).join(" "))}"`;
-  return `<a class="card video-card" href="videos/${video.id}.html"${filtro}>
+  return `<a class="card video-card" data-novedad="v:${video.id}" href="videos/${video.id}.html"${filtro}>
           <div class="card-media">
             <img src="${escapeHtml(imagenParaWeb(video.imagen))}" loading="lazy" alt="" style="--card-focus:${pos}">
             <span class="video-play" aria-hidden="true"></span>
@@ -161,8 +161,7 @@ function portadaSocial(video) {
 
 function fichaSocial(video, perfil) {
   const plataforma = video.origen === "instagram" ? "Instagram" : "TikTok";
-  return `<a class="back-link" href="../videos.html">← Vídeos y entrevistas</a>
-          <div class="reel-feature">
+  return `<div class="reel-feature">
             <header class="article-header">
               <div class="reel-meta">
                 <span class="eyebrow">${escapeHtml(video.tipo)}</span>
@@ -189,7 +188,19 @@ function fichaSocial(video, perfil) {
           </div>`;
 }
 
-function contenidoVideo(video, articulo, redes = {}) {
+function navegacionVideos(videos, indice) {
+  if (videos.length < 2) return "";
+  const enlace = (item, dir, label) => item
+    ? `<a rel="${dir}" href="${item.id}.html" title="${escapeHtml(item.titulo)}">${dir === "prev" ? "← " : ""}${label}${dir === "next" ? " →" : ""}</a>`
+    : `<span aria-hidden="true"></span>`;
+  return `<nav class="video-pager" aria-label="Navegar por los vídeos">
+            ${enlace(videos[indice - 1], "prev", "Anterior")}
+            <span class="pager-count">${indice + 1} / ${videos.length}</span>
+            ${enlace(videos[indice + 1], "next", "Siguiente")}
+          </nav>`;
+}
+
+function contenidoVideo(video, articulo, redes = {}, videos = [], indice = 0) {
   const titulo = escapeHtml(video.titulo);
   const enlace =
     video.enlaceExterno && video.etiquetaExterna
@@ -200,7 +211,6 @@ function contenidoVideo(video, articulo, redes = {}) {
     (video.origen === "instagram" && video.instagramPermalink.includes("/reel/")));
   const principal = ficha ? fichaSocial(video, redes[video.origen]) : `
           <header class="article-header">
-            <a class="back-link" href="../videos.html">Volver a vídeos y entrevistas</a>
             <span class="eyebrow">${escapeHtml(video.tipo)}</span>
             <h1>${titulo}</h1>
             <div class="article-meta"><time datetime="${video.fechaISO}">${escapeHtml(video.fecha)}</time>
@@ -212,6 +222,10 @@ function contenidoVideo(video, articulo, redes = {}) {
           ${video.descripcion ? `<p class="video-description">${escapeHtml(video.descripcion)}</p>` : ""}`;
 
   return `<article class="article-layout video-story${ficha ? " reel-story" : ""}">
+          <div class="video-tools">
+            <a class="back-link" href="../videos.html">← Vídeos y entrevistas</a>
+            ${navegacionVideos(videos, indice)}
+          </div>
           ${principal}
           ${video.transcripcion ? `<details class="video-transcript"><summary>Leer la transcripción</summary><p>${escapeHtml(video.transcripcion)}</p></details>` : ""}
           ${articulo ? `<p class="video-related">Artículo relacionado · <a class="section-link" href="../articulos/${articulo.id}.html">${escapeHtml(articulo.titulo)}</a></p>` : ""}

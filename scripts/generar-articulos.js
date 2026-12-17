@@ -22,6 +22,7 @@ const { validarArticulos } = require("../js/validar-articulos");
 const { imagenParaWeb } = require("../js/imagenes");
 const { prepararVideos, contenidoVideo, tarjetasVideo, actualizarBloque } = require("./videos");
 const { completarTikToks } = require("./tiktok");
+const { registrarNovedades } = require("./novedades");
 const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -326,7 +327,8 @@ function paginaDetalle({ canonical, imagenAbs, tituloEsc, resumenEsc, bodyClass,
         </div>
     </footer>
 
-    <script src="../js/main.js"></script>
+    <script src="../js/main.js"></script>${esVideo ? `
+    <script src="../js/visor-videos.js"></script>` : ""}
 </body>
 
 </html>
@@ -361,7 +363,7 @@ async function generar() {
   /* ---------- Páginas de vídeo y colecciones ---------- */
   fs.mkdirSync(carpetaVideos, { recursive: true });
   const archivosVideos = new Set();
-  for (const video of videos) {
+  for (const [indice, video] of videos.entries()) {
     const archivo = video.id + ".html";
     archivosVideos.add(archivo);
     const html = paginaDetalle({
@@ -370,7 +372,7 @@ async function generar() {
       tituloEsc: escapeHtml(video.titulo),
       resumenEsc: escapeHtml(video.descripcion || video.titulo),
       bodyClass: "video-detail",
-      contenido: contenidoVideo(video, preparados.find(art => art.id === video.articulo), REDES),
+      contenido: contenidoVideo(video, preparados.find(art => art.id === video.articulo), REDES, videos, indice),
       esVideo: true
     });
     fs.writeFileSync(path.join(carpetaVideos, archivo), html, "utf8");
@@ -413,6 +415,11 @@ ${entradas.join("\n\n")}
   fs.writeFileSync(path.join(ROOT, "data", "articulos-publicados.json"),
     JSON.stringify({ articulos }, null, 2) + "\n", "utf8");
   for (const file of retirados) fs.unlinkSync(path.join(OUTPUT_DIR, file));
+  try {
+    registrarNovedades(path.join(ROOT, "data"), articulos, videos);
+  } catch (error) {
+    console.warn("No se han actualizado las etiquetas de novedades.", error.message);
+  }
   console.log(`✅ sitemap.xml regenerado con ${entradas.length} URLs`);
 }
 

@@ -310,7 +310,7 @@ function articleCardHTML(a) {
   const regular = position(a.imagen_pos);
   const featured = a.imagen_pos_destacada ? position(a.imagen_pos_destacada) : regular;
   return `
-    <a class="card reveal" data-category="${escapeHtml(a.categoria)}" href="articulos/${escapeHtml(a.id)}.html">
+    <a class="card reveal" data-novedad="a:${escapeHtml(a.id)}" data-category="${escapeHtml(a.categoria)}" href="articulos/${escapeHtml(a.id)}.html">
       <div class="card-media">
         <img src="${escapeHtml(imagenParaWeb(a.imagen))}" alt="" loading="lazy" style="--card-focus:${regular}; --featured-focus:${featured}">
         <span class="card-tag">${escapeHtml(a.categoria)}</span>
@@ -330,7 +330,7 @@ function programRowHTML(p) {
   const integrado = typeof episodioSpotify === "function" && episodioSpotify(p.link);
   const etiqueta = integrado ? "Escuchar" : "Escuchar ↗";
   return `
-    <div class="program-row reveal">
+    <div class="program-row reveal" data-novedad="p:${escapeHtml(String(p.link || "").split(/[?#]/)[0])}">
     <div class="program-thumb"><img src="${escapeHtml(imagenParaWeb(p.imagen))}" alt="" loading="lazy" style="object-position:${escapeHtml(p.imagen_pos || 'center 20%')}"></div>
     <div class="program-date"><span class="soundwave" aria-hidden="true"></span>${escapeHtml(p.fecha)}</div>
     <h3 class="program-title">${escapeHtml(p.titulo)}</h3>
@@ -434,12 +434,52 @@ function initArticleFilters() {
 }
 
 function initVideoFilters() {
+  const boton = document.querySelector(".gallery-toggle");
+  const archivo = document.querySelector(".video-grid#archivo-videos");
+  if (boton && archivo) {
+    boton.hidden = false;
+    function vista(vertical) {
+      archivo.classList.toggle("portrait-grid", vertical);
+      boton.setAttribute("aria-pressed", String(vertical));
+    }
+    vista(new URLSearchParams(location.search).get("vista") === "vertical");
+    boton.addEventListener("click", () => {
+      const vertical = !archivo.classList.contains("portrait-grid");
+      vista(vertical);
+      const url = new URL(location.href);
+      if (vertical) url.searchParams.set("vista", "vertical");
+      else url.searchParams.delete("vista");
+      history.replaceState(history.state, "", url);
+    });
+  }
   const entries = Array.from(document.querySelectorAll("#archivo-videos .video-card"), card => ({
     card,
     category: card.dataset.category,
     text: card.dataset.searchText
   }));
   initArchiveFilters(entries, "vídeo", "vídeos");
+}
+
+async function marcarNovedades() {
+  const tarjetas = document.querySelectorAll("[data-novedad]");
+  if (!tarjetas.length) return;
+  try {
+    const res = await fetch("data/novedades.json", { cache: "no-store" });
+    if (!res.ok) return;
+    const registro = await res.json();
+    for (const tarjeta of tarjetas) {
+      const inicio = registro[tarjeta.dataset.novedad];
+      const falta = inicio + 86400000 - Date.now();
+      if (!Number.isFinite(inicio) || falta <= 0 || falta > 86400000) continue;
+      const marca = document.createElement("span");
+      marca.className = "new-badge";
+      marca.textContent = "Nuevo";
+      const meta = tarjeta.querySelector(".card-date, .video-meta, .program-date");
+      if (!meta || meta.querySelector(".new-badge")) continue;
+      meta.append(marca);
+      setTimeout(() => marca.remove(), falta);
+    }
+  } catch { /* La lista funciona también sin el índice de publicaciones. */ }
 }
 
 /* ---------- Inyectar iconos estáticos (header/footer social) ---------- */
@@ -465,6 +505,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initVideoCovers();
   initTikTok();
   initVideoFilters();
+  if (!document.querySelector("[data-articles-grid], [data-programs-list]")) marcarNovedades();
 });
 
 // Cada columna se muestra en cuanto llegan sus datos, aunque la otra siga cargando.
@@ -489,6 +530,22 @@ alCargarLista("[data-articles-grid]", "articulosListos", () => {
 });
 alCargarLista("[data-programs-list]", "programasListos", () => renderProgramsList("[data-programs-list]"));
 document.addEventListener("datosListos", () => {
+  marcarNovedades();
   renderTicker();
   initReveal();
 });
+
+// El navegador enlaza la foto pulsada con la cabecera de destino cuando admite
+// transiciones entre documentos. La navegación sigue siendo un enlace normal.
+function prepararTransicion(evento, destino) {
+  const transicion = evento.viewTransition;
+  if (!transicion || !destino || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const foto = document.querySelector(".article-featured-media img") ||
+    Array.from(document.querySelectorAll(".card, .article-related-link"))
+      .find(a => a.href === destino)?.querySelector("img");
+  if (!foto) return;
+  foto.style.viewTransitionName = "portada-articulo";
+  transicion.finished.finally(() => foto.style.removeProperty("view-transition-name"));
+}
+window.addEventListener("pageswap", e => prepararTransicion(e, e.activation?.entry?.url));
+window.addEventListener("pagereveal", e => prepararTransicion(e, window.navigation?.activation?.from?.url));
