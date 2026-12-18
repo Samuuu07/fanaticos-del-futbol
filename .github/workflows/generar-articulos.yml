@@ -12,6 +12,11 @@ on:
       - "js/validar-colecciones.js"
       - "js/origen-video.js"
       - "js/imagenes.js"
+      - "js/radio.js"
+      - "js/resumen.js"
+      - "tests/**"
+      - "admin/estudio/**"
+      - "admin/validar-contenido.js"
   workflow_dispatch:
 
 permissions:
@@ -38,17 +43,29 @@ jobs:
       - name: Comprobar la publicación en una copia temporal
         run: node --test
 
+      - name: Preparar conversor de miniaturas
+        continue-on-error: true
+        run: npm install --prefix "$RUNNER_TEMP/imagenes" --no-audit --no-fund --ignore-scripts --fetch-retries=1 sharp@0.34.5
+
       - name: Generar artículos, vídeos, portada y sitemap
+        env:
+          NODE_PATH: ${{ runner.temp }}/imagenes/node_modules
         run: node scripts/generar-articulos.js
 
       - name: Publicar cambios si los hay
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add articulos/ videos/ data/articulos-publicados.json data/videos-publicados.json data/programas-publicados.json data/novedades.json index.html videos.html sitemap.xml
+          git add articulos/ videos/ miniaturas/ data/*-publicados.json data/novedades.json data/ediciones.json index.html articulos.html programas.html videos.html sitemap.xml feed.xml
           if git diff --staged --quiet; then
             echo "Sin cambios que publicar."
           else
             git commit -m "Generar páginas de artículos y sitemap [skip ci]"
             git push
           fi
+
+      - name: Avisar de un problema en la publicación
+        if: failure()
+        run: |
+          echo "::error::La publicación no se completó. Revisa el paso que falló antes de volver a guardar."
+          echo "La publicación no se completó. Revisa los datos y las comprobaciones anteriores." >> "$GITHUB_STEP_SUMMARY"

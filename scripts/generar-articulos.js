@@ -19,9 +19,10 @@
 const fs = require("fs");
 const { escapeHtml } = require("./html");
 const { validarArticulos } = require("../js/validar-articulos");
-const { validarColeccion, comprobarRetiradas } = require("../js/validar-colecciones");
-const { imagenParaWeb } = require("../js/imagenes");
-const { prepararVideos, contenidoVideo, tarjetasVideo, actualizarBloque } = require("./videos");
+const { validarFecha, validarColeccion, comprobarRetiradas } = require("../js/validar-colecciones");
+const { prepararMiniaturas, fuentes } = require("./miniaturas");
+const { recientes, recomendaciones, cambios, esquema, listado, rss } = require("./editorial");
+const { prepararVideos, contenidoVideo } = require("./videos");
 const { completarTikToks } = require("./tiktok");
 const { registrarNovedades } = require("./novedades");
 const path = require("path");
@@ -86,6 +87,8 @@ if (!fs.existsSync(ARTICLES_JSON)) {
 
 const articulos = JSON.parse(fs.readFileSync(ARTICLES_JSON, "utf8"))?.articulos;
 validarArticulos(articulos);
+articulos.forEach(a => validarFecha(a.fecha));
+articulos.sort(recientes);
 
 // Una lista recortada puede seguir siendo JSON válido. Permitir retirar una
 // pieza desde el CMS y exigir una operación explícita para bajas en lote.
@@ -121,6 +124,9 @@ const preparados = articulos.map(a => {
     fecha: a.fecha || "",
     imagen: a.imagen || "img/logofanaticossinfondo.png",
     imagenPos: a.imagen_pos,
+    imagen_pos: a.imagen_pos,
+    imagen_pos_destacada: a.imagen_pos_destacada,
+    alt: a.alt,
     imagenIzquierda: a.imagen_lado === "izquierda",
     categoria: a.categoria || "",
     autor: a.autor || "Manuel Cavia",
@@ -143,7 +149,8 @@ function socialIconsHTML() {
         <a href="${escapeHtml(REDES.tiktok)}" target="_blank" rel="noopener" aria-label="TikTok">${ICONS.tiktok}</a>`;
 }
 
-function articuloHTML(art, prev, next, relacionados) {
+function articuloHTML(art, prev, next, relacionados, modificacion) {
+  const mini = pieza => `<img class="nav-mini" ${fuentes(pieza.imagen, "../", "74px")} loading="lazy" alt="" style="object-position:${/^(left|center|right|\d{1,3}%) (top|center|bottom|\d{1,3}%)$/.test(pieza.imagenPos) ? pieza.imagenPos : "center center"}">`;
   const canonical = absoluteUrl(`articulos/${art.id}.html`);
   const imagenAbs = absoluteUrl(art.imagen);
   const tituloEsc = escapeHtml(art.titulo);
@@ -166,6 +173,7 @@ function articuloHTML(art, prev, next, relacionados) {
               <div class="article-nav-grid">${prev ? `
                   <a href="${escapeHtml(prev.id)}.html" class="article-nav-card prev">
                     <span class="article-nav-arrow" aria-hidden="true">&larr;</span>
+                    ${mini(prev)}
                     <span class="article-nav-text">
                       <span class="article-nav-label">Artículo anterior</span>
                       <span class="article-nav-title">${escapeHtml(prev.titulo)}</span>
@@ -176,6 +184,7 @@ function articuloHTML(art, prev, next, relacionados) {
                       <span class="article-nav-label">Siguiente artículo</span>
                       <span class="article-nav-title">${escapeHtml(next.titulo)}</span>
                     </span>
+                    ${mini(next)}
                     <span class="article-nav-arrow" aria-hidden="true">&rarr;</span>
                   </a>` : ""}
               </div>
@@ -183,7 +192,7 @@ function articuloHTML(art, prev, next, relacionados) {
 
   const relacionadosHTML = relacionados.length ? `
             <section class="article-related" aria-labelledby="lecturas-relacionadas">
-              <h2 id="lecturas-relacionadas">También en ${escapeHtml(art.categoria)}</h2>
+              <h2 id="lecturas-relacionadas">${relacionados.every(a => a.categoria === art.categoria) ? "También en " + escapeHtml(art.categoria) : "Otras lecturas"}</h2>
               <ul class="article-related-list" role="list">
                 ${relacionados.map(relacionado => {
                   const position = /^(?:left|center|right|\d{1,3}%) (?:top|center|bottom|\d{1,3}%)$/.test(relacionado.imagenPos)
@@ -191,7 +200,7 @@ function articuloHTML(art, prev, next, relacionados) {
                   return `<li>
                   <a class="article-related-link" href="${escapeHtml(relacionado.id)}.html">
                     <span class="article-related-media">
-                      <img src="../${escapeHtml(imagenParaWeb(relacionado.imagen))}" alt="" loading="lazy" decoding="async" style="object-position:${position}">
+                      <img ${fuentes(relacionado.imagen, "../", "180px")} alt="" loading="lazy" decoding="async" style="object-position:${position}">
                     </span>
                     <div class="article-related-text">${relacionado.fecha ? `
                       <span class="article-related-date">${escapeHtml(relacionado.fecha)}</span>` : ""}
@@ -208,7 +217,7 @@ function articuloHTML(art, prev, next, relacionados) {
             <a class="back-link" href="../articulos.html">&larr; Todos los artículos</a>
             <header class="article-header${art.imagenIzquierda ? " photo-left" : ""}">
               <figure class="article-featured-media">
-                <img src="../${escapeHtml(art.imagen)}" alt="" fetchpriority="high" style="object-position:${encuadre}">
+                <img src="../${escapeHtml(art.imagen)}" alt="${escapeHtml(art.alt || "")}" fetchpriority="high" style="object-position:${encuadre}">
               </figure>
               <div class="article-heading-text">
                 <a class="article-category" href="../articulos.html?categoria=${encodeURIComponent(art.categoria)}">${escapeHtml(art.categoria)}</a>
@@ -230,10 +239,11 @@ function articuloHTML(art, prev, next, relacionados) {
               ${parrafosHTML}
             </div>${navHTML}${relacionadosHTML}
         </article>`;
-  return paginaDetalle({ canonical, imagenAbs, tituloEsc, resumenEsc, bodyClass: bodyCaseClass, contenido });
+  return paginaDetalle({ canonical, imagenAbs, tituloEsc, resumenEsc, bodyClass: bodyCaseClass, contenido,
+    jsonLd: esquema(art, "articulos/" + art.id + ".html", modificacion) });
 }
 
-function paginaDetalle({ canonical, imagenAbs, tituloEsc, resumenEsc, bodyClass, contenido, esVideo = false }) {
+function paginaDetalle({ canonical, imagenAbs, tituloEsc, resumenEsc, bodyClass, contenido, jsonLd, esVideo = false }) {
   return `<!doctype html>
 <html lang="es">
 
@@ -256,11 +266,8 @@ function paginaDetalle({ canonical, imagenAbs, tituloEsc, resumenEsc, bodyClass,
     <meta name="twitter:description" content="${resumenEsc}">
     <meta name="twitter:image" content="${escapeHtml(imagenAbs)}">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
-        rel="stylesheet">
+    <script type="application/ld+json">${jsonLd}</script>
+    <link rel="alternate" type="application/rss+xml" href="../feed.xml" title="Fanáticos del Fútbol">
     <link rel="stylesheet" href="../css/styles.css">
     <link rel="icon" type="image/webp" href="../img/fanaticos-marca.webp">
     <script data-goatcounter="https://fanaticosdelfutbol.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -363,7 +370,7 @@ async function generar() {
     ? fs.readdirSync(carpetaVideos).filter(file => file.endsWith(".html"))
     : [];
   const originales = leerColeccion("videos");
-  const programas = leerColeccion("programas");
+  const programas = leerColeccion("programas").sort(recientes);
   const videos = prepararVideos({ videos: originales });
   const ids = new Set(fichas.map(file => file.slice(0, -5)));
   if (fs.existsSync(path.join(datos, "videos-publicados.json"))) {
@@ -372,23 +379,31 @@ async function generar() {
   protegerColeccion("videos", originales, Array.from(ids, id => ({ id })));
   // Los programas no tienen fichas HTML. Su copia anterior es la referencia de bajas.
   protegerColeccion("programas", programas, leerColeccion("programas", true));
-  const archivoVideos = tarjetasVideo(videos, false);
-  const portadaVideos = tarjetasVideo(videos, true);
-  const paginasConVideos = [
-    [path.join(ROOT, "videos.html"), archivoVideos],
-    [path.join(ROOT, "index.html"), portadaVideos]
-  ].map(([archivo, bloque]) => [archivo, actualizarBloque(fs.readFileSync(archivo, "utf8"), bloque)]);
-
+  await prepararMiniaturas(ROOT, [...articulos, ...programas, ...videos]);
+  const fichasEditoriales = [
+    ...articulos.map(a => ["articulos/" + a.id + ".html", a]),
+    ...originales.map(v => ["videos/" + v.id + ".html", v])
+  ];
+  const historial = path.join(datos, "ediciones.json");
+  const ediciones = cambios(fichasEditoriales, fs.existsSync(historial) ? JSON.parse(fs.readFileSync(historial, "utf8")) : {});
+  let novedades = {};
+  try {
+    novedades = registrarNovedades(datos, articulos, videos);
+  } catch (error) {
+    console.warn("No se han actualizado las etiquetas de novedades.", error.message);
+  }
+  const paginas = ["index.html", "articulos.html", "programas.html", "videos.html"].map(nombre => {
+    const archivo = path.join(ROOT, nombre);
+    return [archivo, listado(nombre, fs.readFileSync(archivo, "utf8"), preparados, programas, videos, novedades)];
+  });
   await completarTikToks(videos, path.join(carpetaVideos, "tiktok.json"));
   if (!fs.existsSync(OUTPUT_DIR)) fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
+  const sugerencias = recomendaciones(preparados);
   preparados.forEach((art, i) => {
     const prev = i > 0 ? preparados[i - 1] : null;
     const next = i < preparados.length - 1 ? preparados[i + 1] : null;
-    const relacionados = preparados
-      .filter(candidato => art.categoria && candidato.categoria === art.categoria && candidato !== art && candidato !== prev && candidato !== next)
-      .slice(0, 2);
-    const html = articuloHTML(art, prev, next, relacionados);
+    const html = articuloHTML(art, prev, next, sugerencias[i], ediciones["articulos/" + art.id + ".html"].fecha);
     fs.writeFileSync(path.join(OUTPUT_DIR, `${art.id}.html`), html, "utf8");
   });
   console.log(`✅ Generados ${preparados.length} artículos en /articulos`);
@@ -406,6 +421,7 @@ async function generar() {
       resumenEsc: escapeHtml(video.descripcion || video.titulo),
       bodyClass: "video-detail",
       contenido: contenidoVideo(video, preparados.find(art => art.id === video.articulo), REDES, videos, indice),
+      jsonLd: esquema(video, "videos/" + archivo, null, true),
       esVideo: true
     });
     fs.writeFileSync(path.join(carpetaVideos, archivo), html, "utf8");
@@ -413,14 +429,15 @@ async function generar() {
   for (const file of fichas) {
     if (!archivosVideos.has(file)) fs.unlinkSync(path.join(carpetaVideos, file));
   }
-  for (const [archivo, html] of paginasConVideos) {
+  for (const [archivo, html] of paginas) {
     fs.writeFileSync(archivo, html, "utf8");
   }
 
   /* ---------- Generar sitemap.xml ---------- */
   function urlEntry(loc, changefreq, priority) {
+    const fecha = ediciones[loc.slice(SITE_URL.length + 1)]?.fecha;
     return `  <url>
-    <loc>${loc}</loc>
+    <loc>${loc}</loc>${fecha ? "\n    <lastmod>" + fecha + "</lastmod>" : ""}
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
   </url>`;
@@ -450,11 +467,8 @@ ${entradas.join("\n\n")}
       JSON.stringify({ [tipo]: lista }, null, 2) + "\n", "utf8");
   }
   for (const file of retirados) fs.unlinkSync(path.join(OUTPUT_DIR, file));
-  try {
-    registrarNovedades(path.join(ROOT, "data"), articulos, videos);
-  } catch (error) {
-    console.warn("No se han actualizado las etiquetas de novedades.", error.message);
-  }
+  fs.writeFileSync(path.join(ROOT, "feed.xml"), rss(preparados, programas, videos));
+  fs.writeFileSync(path.join(datos, "ediciones.json"), JSON.stringify(ediciones, null, 2) + "\n");
   console.log(`✅ sitemap.xml regenerado con ${entradas.length} URLs`);
 }
 

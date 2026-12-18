@@ -129,7 +129,13 @@ async function cargarProgramas() {
 
 document.addEventListener("DOMContentLoaded", () => {
   const requests = [];
-  if (document.querySelector("[data-articles-grid]")) requests.push(cargarArticulos());
-  if (document.querySelector("[data-programs-list]")) requests.push(cargarProgramas());
+  const portada = document.querySelector("#indice-portada");
+  if (portada) {
+    const datos = JSON.parse(portada.textContent);
+    window.ARTICULOS = datos.articulos;
+    window.PROGRAMAS = datos.programas;
+    window.NOVEDADES = datos.novedades;
+  } else if (document.querySelector("[data-articles-grid]")) requests.push(cargarArticulos());
+  if (!portada && document.querySelector("[data-programs-list]")) requests.push(cargarProgramas());
   Promise.allSettled(requests).then(() => document.dispatchEvent(new Event("datosListos")));
 });

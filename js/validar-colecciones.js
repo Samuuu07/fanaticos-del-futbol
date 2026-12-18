@@ -1,3 +1,11 @@
+function validarFecha(fecha) {
+  const iso = String(fecha).split("/").reverse().join("-");
+  if (!/^\d{2}\/\d{2}\/\d{4}$/.test(fecha) || !Number.isFinite(Date.parse(iso)) ||
+      new Date(iso).toISOString().slice(0, 10) !== iso) {
+    throw new Error("Revisa la fecha «" + fecha + "». Usa un día válido en formato DD/MM/AAAA.");
+  }
+}
+
 // Se ejecuta tanto en Decap como antes de modificar la publicación de GitHub Pages.
 function validarColeccion(tipo, lista) {
   const videos = tipo === "videos";
@@ -11,7 +19,15 @@ function validarColeccion(tipo, lista) {
         throw new Error(`Falta «${campo}» en la pieza nº ${i + 1} de ${nombre}.`);
       }
     }
-    if (videos) {
+    validarFecha(pieza.fecha);
+    if (!videos) {
+      let url;
+      try { url = new URL(pieza.link); } catch { /* Mostrar el mismo aviso. */ }
+      if (!url || url.protocol !== "https:" || url.username || url.password ||
+          (url.hostname === "open.spotify.com" && !/^\/(?:intl-[a-z-]+\/)?(?:embed\/)?episode\/[a-zA-Z0-9]{22}\/?$/.test(url.pathname))) {
+        throw new Error(`Revisa el enlace de «${pieza.titulo}». Usa un enlace HTTPS al episodio.`);
+      }
+    } else {
       if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(pieza.id) || ids.has(pieza.id)) {
         throw new Error("Identificador de vídeo inválido o repetido: " + pieza.id);
       }
@@ -50,4 +66,4 @@ function comprobarRetiradas(tipo, anteriores, actuales) {
   }
 }
 
-if (typeof module !== "undefined" && module.exports) module.exports = { validarColeccion, comprobarRetiradas };
+if (typeof module !== "undefined" && module.exports) module.exports = { validarFecha, validarColeccion, comprobarRetiradas };

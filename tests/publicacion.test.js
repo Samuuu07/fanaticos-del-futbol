@@ -21,10 +21,12 @@ function sitio(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fanaticos-test-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const ruta = nombre => path.join(dir, nombre);
-  for (const nombre of ["scripts", "js", "index.html", "videos.html"]) {
+  for (const nombre of ["scripts", "js", "index.html", "videos.html", "articulos.html", "programas.html"]) {
     fs.cpSync(path.join(__dirname, "..", nombre), ruta(nombre), { recursive: true });
   }
   fs.mkdirSync(ruta("data"));
+  fs.mkdirSync(ruta("img"));
+  fs.writeFileSync(ruta("img/partido.jpg"), "foto de prueba");
   const guardar = (nombre, datos) => fs.writeFileSync(ruta(nombre), JSON.stringify(datos));
   const leer = nombre => fs.readFileSync(ruta(nombre), "utf8");
   function generar(...args) {
@@ -68,7 +70,7 @@ test("un artículo y el primer vídeo aparecen en las páginas y el sitemap, y s
   assert.equal(JSON.parse(leer("data/articulos-publicados.json")).articulos[0].id, nuevo.id);
   assert.match(leer("videos/entrevista.html"), /articulos\/primero.html/);
   const indice = leer("index.html").match(/id="videos-semana">([^<]+)<\/script>/);
-  assert.deepEqual(JSON.parse(indice[1]), [{ id: video.id, titulo: video.titulo, fecha: video.fecha }]);
+  assert.deepEqual(JSON.parse(indice[1]), [{ id: video.id, titulo: video.titulo, fecha: video.fecha, formatoEditorial: video.tipo }]);
   for (const archivo of ["index.html", "videos.html", "sitemap.xml"]) {
     assert.match(leer(archivo), /videos\/entrevista.html/);
   }
@@ -115,7 +117,7 @@ test("los Reels usan la ficha propia y conviven con entradas de Instagram, TikTo
 
 test("la portada lee solo artículos publicados y los programas se actualizan por separado", async t => {
   const { guardar, leer, generar } = sitio(t);
-  const programa = { titulo: "Programa nuevo", fecha: articulo.fecha, link: "https://open.spotify.com/episode/123" };
+  const programa = { titulo: "Programa nuevo", fecha: articulo.fecha, link: "https://open.spotify.com/episode/1SXFnN40mtQrenixpevoxf" };
   guardar("data/programas.json", { programas: [programa] });
   generar();
   guardar("data/programas.json", {});
@@ -166,3 +168,13 @@ for (const tipo of ["videos", "programas"]) {
     assert.deepEqual(JSON.parse(leer("data/" + tipo + "-publicados.json"))[tipo], []);
   });
 }
+
+
+test("la falta de una foto no reemplaza los listados, el RSS ni el sitemap", t => {
+  const { guardar, leer, generar } = sitio(t);
+  const archivos = ["index.html","articulos.html","programas.html","feed.xml","sitemap.xml","data/ediciones.json"];
+  const previos = archivos.map(leer);
+  guardar("data/videos.json", {videos:[{...video, imagen:"img/ausente.png"}]});
+  assert.throws(() => generar(), /Falta la imagen/);
+  assert.deepEqual(archivos.map(leer),previos);
+});

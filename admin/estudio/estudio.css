@@ -63,3 +63,15 @@ aside{position:static}
 .lienzo{height:420px}}
 .fuentes{margin-top:0}
 [hidden]{display:none!important}
+
+
+@font-face{font-family:Inter;src:url('../../fonts/inter.woff2');font-weight:100 900;font-display:swap}
+#tema{margin-bottom:14px}
+#encuadre{margin-bottom:18px;border-bottom:1px solid var(--linea);padding-bottom:14px}
+#encuadre label{display:grid;grid-template-columns:6rem 1fr;align-items:center;margin-bottom:12px;font-size:13px}
+#encuadre input{accent-color:var(--rojo);width:100%;margin:0}
+#resumen{padding-left:20px;line-height:1.55}
+canvas{touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.tabs button{font-size:13px}
+@media(max-width:480px){.tabs button{font-size:12px}.card{padding:12px}.tabs{gap:1px}.tabs:not(.fuentes){display:grid;grid-template-columns:1fr 1fr}#medidas{font-size:10px}}

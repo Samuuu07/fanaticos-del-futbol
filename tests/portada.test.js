@@ -46,7 +46,7 @@ test("la cabecera destaca el formato más reciente y recupera sus enlaces al pas
   const items = portada([cronica], [programa], [video, { ...video, fecha: "16/12/2026" }]);
   assert.deepEqual(items.map(p => p.href), ["videos/estreno.html", programa.link, "articulos/articulo.html"]);
   assert.equal(accesoReciente(items[0]).icono, "play");
-  assert.equal(accesoReciente(portada([noticia("14/12/2026")], [programa])[0]), null);
+  assert.equal(accesoReciente(portada([noticia("14/12/2026")], [programa])[0]).texto, "Leer la noticia");
   const anteriores = portada([{ ...cronica, fecha: "08/12/2026" }], [{ ...programa, fecha: "08/12/2026" }]);
   assert.equal(anteriores.length, 1);
   assert.equal(accesoReciente(anteriores[0]), null);

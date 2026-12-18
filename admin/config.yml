@@ -48,6 +48,7 @@ collections:
                 time_format: false
                 format: "DD/MM/YYYY"
               - { label: "Imagen", name: "imagen", widget: "image" }
+              - { label: "Descripción de la foto", name: "alt", widget: "string", required: false, hint: "Opcional. Describe la imagen si aporta información que no aparece en el titular." }
               - label: "Posición de la foto en el artículo"
                 name: "imagen_lado"
                 widget: "select"

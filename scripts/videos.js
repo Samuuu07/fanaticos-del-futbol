@@ -1,3 +1,4 @@
+const { fuentes } = require("./miniaturas");
 const { escapeHtml } = require("./html");
 const { validarColeccion } = require("../js/validar-colecciones");
 const { imagenParaWeb } = require("../js/imagenes");
@@ -44,12 +45,18 @@ function posicionMiniatura(video) {
     : "center center";
 }
 
+function insignia(origen) {
+  const etiqueta = { instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube" }[origen];
+  return etiqueta ? '<span class="video-origen" role="img" aria-label="' + etiqueta + '" data-icon="' + origen + '"></span>' : "";
+}
+
 function tarjeta(video, portada) {
   const pos = posicionMiniatura(video);
   const filtro = portada ? "" : ` data-category="${escapeHtml(video.tipo)}" data-search-text="${escapeHtml([video.titulo, video.tipo, video.persona, video.descripcion].filter(Boolean).join(" "))}"`;
   return `<a class="card video-card" data-novedad="v:${video.id}" href="videos/${video.id}.html"${filtro}>
           <div class="card-media">
-            <img src="${escapeHtml(imagenParaWeb(video.imagen))}" loading="lazy" alt="" style="--card-focus:${pos}">
+            <img ${fuentes(video.imagen)} loading="lazy" alt="" style="--card-focus:${pos}">
+            ${insignia(video.origen)}
             <span class="video-play" aria-hidden="true"></span>
           </div>
           <div class="card-body">
@@ -66,7 +73,7 @@ function tarjetasVideo(videos, portada) {
   const cards = `<div class="grid video-grid"${gridId}>${items.map(video => tarjeta(video, portada)).join("\n        ")}</div>`;
   if (!portada) return cards;
   // El resumen semanal incluye también los vídeos que ya no están entre los tres primeros.
-  const indice = videos.map(({ id, titulo, fecha }) => ({ id, titulo, fecha }));
+  const indice = videos.map(({ id, titulo, fecha, tipo }) => ({ id, titulo, fecha, formatoEditorial: tipo }));
   return `<section class="section home-videos" aria-labelledby="videos-portada" data-video-count="${videos.length}">
       <script type="application/json" id="videos-semana">${JSON.stringify(indice).replace(/</g, "\\u003c")}</script>
       <div class="wrap">
@@ -79,12 +86,12 @@ function tarjetasVideo(videos, portada) {
     </section>`;
 }
 
-function actualizarBloque(html, contenido) {
-  const inicio = "<!-- videos:inicio -->";
-  const fin = "<!-- videos:fin -->";
+function actualizarBloque(html, contenido, nombre = "videos") {
+  const inicio = "<!-- " + nombre + ":inicio -->";
+  const fin = "<!-- " + nombre + ":fin -->";
   const start = html.indexOf(inicio);
   const end = html.indexOf(fin);
-  if (start < 0 || end < start) throw new Error("Faltan los marcadores de la sección de vídeos.");
+  if (start < 0 || end < start) throw new Error("Faltan los marcadores de " + nombre);
   const indent = html.slice(html.lastIndexOf("\n", start) + 1, start);
   return (
     html.slice(0, start + inicio.length) +

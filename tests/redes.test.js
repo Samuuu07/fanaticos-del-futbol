@@ -50,10 +50,10 @@ test("el aviso del CMS distingue enlaces nuevos y repetidos sin bloquear entrada
 
 test("el CMS protege programas, incluso con enlaces nuevos y sin conexión a Pages", () => {
   const anteriores = ["a","b","c"].map(id => ({
-    titulo: id, fecha: "01/12/2026", link: "https://open.spotify.com/episode/" + id
+    titulo: id, fecha: "01/12/2026", link: "https://open.spotify.com/episode/" + id.repeat(22)
   }));
   const eventos = {};
-  const contexto = vm.createContext({ CMS: { registerEventListener: e => eventos[e.name] = e.handler } });
+  const contexto = vm.createContext({ URL, CMS: { registerEventListener: e => eventos[e.name] = e.handler } });
   ejecutar(contexto, "js/validar-colecciones.js");
   ejecutar(contexto, "admin/validar-contenido.js");
   const guardar = lista => eventos.preSave({ entry: {
@@ -62,7 +62,7 @@ test("el CMS protege programas, incluso con enlaces nuevos y sin conexión a Pag
   } });
   assert.throws(() => guardar(undefined), /Falta/);
   assert.throws(() => guardar([]), /vacía/);
-  assert.throws(() => guardar(anteriores.map(p => ({ ...p, link: p.link + "otro" }))), /retirarían/);
+  assert.throws(() => guardar(anteriores.map(p => ({ ...p, link: p.link.replace("episode/", "episode/Z").slice(0, -1) }))), /retirarían/);
   guardar(anteriores.slice(1).map(p => ({ ...p, link: p.link + "?si=1" })));
 });
 

@@ -25,6 +25,7 @@ const ICONS = {
   instagram: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>`,
   x: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-6.9l-5.4-6.6L4.8 22H1.7l8.1-9.3L1 2h7l4.9 6z"/></svg>`,
   tiktok: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 3c.5 2.4 2 4 4.6 4.2V10c-1.6 0-3.1-.5-4.4-1.4v6.6a5.6 5.6 0 1 1-5.6-5.6c.3 0 .6 0 .9.1v2.7a2.9 2.9 0 1 0 2 2.8V3H14z"/></svg>`,
+  youtube: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M4 4h16q4 0 4 4v8q0 4-4 4H4q-4 0-4-4V8q0-4 4-4Zm6 4v8l6-4Z"/></svg>',
   external: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>`
 };
 
@@ -143,7 +144,7 @@ function initPhotoViewer() {
     if (!dialog.querySelector("img")) {
       const photo = new Image();
       photo.src = figure.querySelector("img").src;
-      photo.alt = document.querySelector(".article-header h1").textContent;
+      photo.alt = figure.querySelector("img").alt || document.querySelector(".article-header h1").textContent;
       dialog.append(photo);
     }
     dialog.showModal();
@@ -304,66 +305,6 @@ function renderTicker() {
   `;
 }
 
-/* ---------- Tarjeta de artículo ---------- */
-function articleCardHTML(a) {
-  const position = value => CSS.supports("object-position", value) ? escapeHtml(value) : "center center";
-  const regular = position(a.imagen_pos);
-  const featured = a.imagen_pos_destacada ? position(a.imagen_pos_destacada) : regular;
-  return `
-    <a class="card reveal" data-novedad="a:${escapeHtml(a.id)}" data-category="${escapeHtml(a.categoria)}" href="articulos/${escapeHtml(a.id)}.html">
-      <div class="card-media">
-        <img src="${escapeHtml(imagenParaWeb(a.imagen))}" alt="" loading="lazy" style="--card-focus:${regular}; --featured-focus:${featured}">
-        <span class="card-tag">${escapeHtml(a.categoria)}</span>
-      </div>
-      <div class="card-body">
-        <span class="card-date">${escapeHtml(a.fecha)}</span>
-        <h3>${escapeHtml(a.titulo)}</h3>
-        <p class="card-excerpt">${escapeHtml(a.resumen)}</p>
-        <span class="card-more">Leer artículo</span>
-      </div>
-    </a>
-  `;
-}
-
-/* ---------- Fila de programa ---------- */
-function programRowHTML(p) {
-  const integrado = typeof episodioSpotify === "function" && episodioSpotify(p.link);
-  const etiqueta = integrado ? "Escuchar" : "Escuchar ↗";
-  return `
-    <div class="program-row reveal" data-novedad="p:${escapeHtml(String(p.link || "").split(/[?#]/)[0])}">
-    <div class="program-thumb"><img src="${escapeHtml(imagenParaWeb(p.imagen))}" alt="" loading="lazy" style="object-position:${escapeHtml(p.imagen_pos || 'center 20%')}"></div>
-    <div class="program-date"><span class="soundwave" aria-hidden="true"></span>${escapeHtml(p.fecha)}</div>
-    <h3 class="program-title">${escapeHtml(p.titulo)}</h3>
-    <a class="program-listen" href="${escapeHtml(p.link)}" target="_blank" rel="noopener">${ICONS.play}<span>${etiqueta}</span><span class="sr-only"> ${escapeHtml(p.titulo)}${integrado ? " en esta página" : " (nueva pestaña)"}</span></a>
-    </div>
-  `;
-}
-
-/* ---------- Render de grids en cada página ---------- */
-function renderArticlesGrid(selector, limit) {
-  const el = document.querySelector(selector);
-  if (!el) return;
-  if (window.ARTICULOS_ERROR) {
-    el.innerHTML = `<p class="empty-state">No se han podido cargar los artículos. Vuelve a intentarlo en unos minutos.</p>`;
-    return;
-  }
-  const ARTICULOS = window.ARTICULOS || [];
-  const items = limit ? [...ARTICULOS].sort((a, b) => fechaOrdenable(b.fecha).localeCompare(fechaOrdenable(a.fecha))).slice(0, limit) : ARTICULOS;
-  el.innerHTML = items.length ? items.map(articleCardHTML).join("") : `<p class="empty-state">Todavía no hay artículos publicados.</p>`;
-}
-
-function renderProgramsList(selector) {
-  const el = document.querySelector(selector);
-  if (!el) return;
-  if (window.PROGRAMAS_ERROR) {
-    el.innerHTML = `<p class="empty-state">No se han podido cargar los programas. Vuelve a intentarlo en unos minutos.</p>`;
-    return;
-  }
-  const PROGRAMAS = window.PROGRAMAS || [];
-  const items = el.dataset.limit ? PROGRAMAS.slice(0, Number(el.dataset.limit)) : PROGRAMAS;
-  el.innerHTML = items.length ? items.map(programRowHTML).join("") : `<p class="empty-state">Todavía no hay programas publicados.</p>`;
-}
-
 function initArchiveFilters(entries, singular, plural) {
   const toolbar = document.querySelector("[data-archive-tools]");
   if (!toolbar || !entries.length) return;
@@ -421,9 +362,10 @@ function initArchiveFilters(entries, singular, plural) {
 }
 
 function initArticleFilters() {
-  const articles = window.ARTICULOS || [];
+  if (!window.ARTICULOS?.length) return;
+  const articles = new Map(window.ARTICULOS.map(a => ["a:" + a.id, a]));
   const entries = Array.from(document.querySelectorAll("#archivo .card"), (card, index) => {
-    const article = articles[index];
+    const article = articles.get(card.dataset.novedad) || { categoria: card.dataset.category, titulo: card.textContent, parrafos: [] };
     return {
       card,
       category: article.categoria,
@@ -464,9 +406,7 @@ async function marcarNovedades() {
   const tarjetas = document.querySelectorAll("[data-novedad]");
   if (!tarjetas.length) return;
   try {
-    const res = await fetch("data/novedades.json", { cache: "no-store" });
-    if (!res.ok) return;
-    const registro = await res.json();
+    const registro = window.NOVEDADES || await fetch("data/novedades.json", { cache: "no-store" }).then(r => r.json());
     for (const tarjeta of tarjetas) {
       const inicio = registro[tarjeta.dataset.novedad];
       const falta = inicio + 86400000 - Date.now();
@@ -505,47 +445,12 @@ document.addEventListener("DOMContentLoaded", () => {
   initVideoCovers();
   initTikTok();
   initVideoFilters();
-  if (!document.querySelector("[data-articles-grid], [data-programs-list]")) marcarNovedades();
+  if (!document.querySelector("[data-articles-grid], [data-programs-list]")) { marcarNovedades(); initReveal(); }
 });
 
-// Cada columna se muestra en cuanto llegan sus datos, aunque la otra siga cargando.
-function alCargarLista(selector, evento, renderizar) {
-  const lista = document.querySelector(selector);
-  if (!lista) return;
-  lista.setAttribute("aria-busy", "true");
-  const espera = setTimeout(() => {
-    const cantidad = lista.matches(".programs-list") ? 5 : 3;
-    lista.innerHTML = '<div class="skeleton" aria-hidden="true"></div>'.repeat(cantidad);
-  }, 180);
-  document.addEventListener(evento, () => {
-    clearTimeout(espera);
-    renderizar();
-    lista.removeAttribute("aria-busy");
-  }, { once: true });
-}
-
-alCargarLista("[data-articles-grid]", "articulosListos", () => {
-  renderArticlesGrid("[data-articles-grid]", Number(document.body.dataset.articlesLimit));
-  initArticleFilters();
-});
-alCargarLista("[data-programs-list]", "programasListos", () => renderProgramsList("[data-programs-list]"));
 document.addEventListener("datosListos", () => {
+  initArticleFilters();
   marcarNovedades();
   renderTicker();
   initReveal();
 });
-
-// El navegador enlaza la foto pulsada con la cabecera de destino cuando admite
-// transiciones entre documentos. La navegación sigue siendo un enlace normal.
-function prepararTransicion(evento, destino) {
-  const transicion = evento.viewTransition;
-  if (!transicion || !destino || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const foto = document.querySelector(".article-featured-media img") ||
-    Array.from(document.querySelectorAll(".card, .article-related-link"))
-      .find(a => a.href === destino)?.querySelector("img");
-  if (!foto) return;
-  foto.style.viewTransitionName = "portada-articulo";
-  transicion.finished.finally(() => foto.style.removeProperty("view-transition-name"));
-}
-window.addEventListener("pageswap", e => prepararTransicion(e, e.activation?.entry?.url));
-window.addEventListener("pagereveal", e => prepararTransicion(e, window.navigation?.activation?.from?.url));

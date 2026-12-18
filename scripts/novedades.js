@@ -16,6 +16,7 @@ function registrarNovedades(directorio, articulos, videos, ahora = Date.now()) {
     clave, !anterior ? null : Object.hasOwn(anterior, clave) ? anterior[clave] : ahora
   ]));
   fs.writeFileSync(archivo, JSON.stringify(registro, null, 2) + "\n");
+  return registro;
 }
 
 module.exports = { registrarNovedades };

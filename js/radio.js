@@ -11,18 +11,27 @@ function episodioSpotify(enlace) {
 
 // Spotify solo se carga al pedir un episodio. Compartimos la descarga entre pulsaciones.
 let apiSpotify;
-function cargarSpotify() {
+function cargarSpotify(reintentar = true) {
   if (!apiSpotify) {
     apiSpotify = new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      const espera = setTimeout(reject, 8000);
+      function fallo() {
+        clearTimeout(espera);
+        script.remove();
+        reject(new Error("Spotify no está disponible"));
+      }
+      const espera = setTimeout(fallo, 6000);
       window.onSpotifyIframeApiReady = api => {
         clearTimeout(espera);
         resolve(api);
       };
-      script.onerror = () => { clearTimeout(espera); reject(); };
+      script.onerror = fallo;
       script.src = "https://open.spotify.com/embed/iframe-api/v1";
       document.head.append(script);
+    }).catch(error => {
+      apiSpotify = null;
+      if (reintentar) return cargarSpotify(false);
+      throw error;
     });
   }
   return apiSpotify;
@@ -38,15 +47,31 @@ function iniciarRadio() {
       <span class="soundwave" aria-hidden="true"></span>
       <strong>Vive! Radio</strong>
       <a target="_blank" rel="noopener">Abrir en Spotify ↗</a>
+      <button class="player-pausa" hidden type="button" aria-label="Pausar">Ⅱ</button>
+      <button class="player-mini" type="button" aria-expanded="true" aria-label="Minimizar reproductor">⌄</button>
       <button type="button" class="dialog-close" aria-label="Cerrar reproductor">×</button>
     </div>
     <div class="player-content"></div>`;
   const contenido = panel.querySelector(".player-content");
-  const cerrar = panel.querySelector("button");
+  const cerrar = panel.querySelector(".dialog-close");
+  const mini = panel.querySelector(".player-mini");
+  const pausa = panel.querySelector(".player-pausa");
+  function compactar(activar) {
+    panel.classList.toggle("compacto", activar);
+    contenido.inert = activar;
+    mini.setAttribute("aria-expanded", String(!activar));
+    mini.setAttribute("aria-label", activar ? "Ampliar reproductor" : "Minimizar reproductor");
+    mini.textContent = activar ? "⌃" : "⌄";
+    panel.querySelector("strong").textContent = activar ? actual.titulo : "Vive! Radio";
+  }
+  mini.onclick = () => compactar(!panel.classList.contains("compacto"));
+  pausa.onclick = () => sonando ? actual.control.pause() : actual.control.play();
   let sonando = null;
   function indicarReproduccion(id) {
     if (sonando === id) return;
     sonando = id;
+    pausa.textContent = id ? "Ⅱ" : "▶";
+    pausa.setAttribute("aria-label", id ? "Pausar" : "Reanudar");
     function actualizar(elemento, activo) {
       if (!elemento || elemento.classList.contains("is-playing") === activo) return;
       const onda = elemento.querySelector(".soundwave");
@@ -66,12 +91,15 @@ function iniciarRadio() {
     contenido.replaceChildren();
   }
   async function reproducir(id) {
+    compactar(false);
     if (actual?.id === id) {
       actual.control?.play();
       return;
     }
     detener();
-    const episodio = { id };
+    pausa.hidden = true;
+    const episodio = { id, titulo: origen.closest(".program-row")?.querySelector("h3").textContent ||
+      window.PROGRAMAS?.find(p => episodioSpotify(p.link) === id)?.titulo || "Vive! Radio" };
     actual = episodio;
     panel.querySelector("a").href = "https://open.spotify.com/episode/" + id;
     if (!panel.isConnected) document.body.append(panel);
@@ -92,6 +120,7 @@ function iniciarRadio() {
         control.addListener("ready", () => {
           if (actual !== episodio) return;
           contenido.querySelector('[role="status"]')?.remove();
+          pausa.hidden = false;
           control.play();
         });
       });

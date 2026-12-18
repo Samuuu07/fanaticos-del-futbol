@@ -1,40 +1,22 @@
-// Fechas de publicación sin hora. Contamos días de calendario de Madrid, incluidos los cambios de hora.
-const DIA = 86400000;
-function resumenPortada(articulos, programas, videos, ahora = new Date()) {
-  const fechaLocal = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(ahora);
-  const hoy = Date.parse(fechaLocal);
-  const piezas = [
-    ...articulos.map(a => ({ ...a, tipo: a.categoria, href: `articulos/${a.id}.html` })),
-    ...programas.map(p => ({ ...p, tipo: "Radio", href: p.link, externo: true })),
-    ...videos.map(v => ({ ...v, tipo: "Vídeo", href: `videos/${v.id}.html` }))
-  ].map(p => {
-    const iso = String(p.fecha || "").split("/").reverse().join("-");
-    return { ...p, iso, dias: (hoy - Date.parse(iso)) / DIA };
-  }).filter(p => p.dias >= 0 && p.dias < 28).sort((a, b) => a.dias - b.dias);
-
-  const titulares = piezas.filter(p => p.dias < (p.categoria ? 14 : 7)).slice(0, 3);
-  const semanas = [];
-  for (let inicio = 0; inicio < 28; inicio += 7) {
-    const items = piezas.filter(p => p.dias >= inicio && p.dias < inicio + 7);
-    if (!items.length) continue;
-    const fecha = dias => new Date(hoy - dias * DIA).toLocaleDateString("es-ES", {
-      timeZone: "UTC", day: "numeric", month: "short"
-    });
-    semanas.push({ rango: fecha(inicio + 6) + " – " + fecha(inicio), items });
-  }
-  return { titulares, semanas };
-}
-
 // El acceso destacado caduca a los siete días. El resto de la cabecera permanece estable.
 function accesoReciente(item) {
   if (!item || item.dias >= 7) return null;
   if (item.tipo === "Crónica") return { texto: "Leer la crónica", icono: "news" };
   if (item.tipo === "Radio") return { texto: "Escuchar último programa", icono: "headphones" };
   if (item.tipo === "Vídeo") return { texto: "Ver último vídeo", icono: "play" };
+  if (item.categoria) return { texto: {
+    Noticia: "Leer la noticia", Opinión: "Leer la opinión", Análisis: "Leer el análisis"
+  }[item.categoria] || "Leer el artículo", icono: "news" };
   return null;
 }
 
 function destacarPortada(item) {
+  if (item && item.dias < 7) {
+    const tag = document.querySelector(".hero-tag");
+    const tipo = item.tipo === "Vídeo" ? item.formatoEditorial || "Vídeo" : item.tipo;
+    tag.dataset.formato = tipo;
+    tag.textContent = tipo + " · " + (item.dias === 0 ? "Hoy" : item.dias === 1 ? "Ayer" : item.fecha);
+  }
   const acceso = accesoReciente(item);
   if (!acceso) return;
   const boton = document.querySelector(item.externo ? ".hero-cta .btn-ghost-light" : ".hero-cta .btn-primary");
@@ -159,7 +141,12 @@ function iniciarPartidos() {
   const dialogo = document.getElementById("partidos");
   const entrada = document.querySelector(".match-trigger");
   const marco = dialogo.querySelector("iframe");
-  marco.addEventListener("load", () => marco.parentElement.removeAttribute("aria-busy"));
+  const carga = dialogo.querySelector(".match-carga");
+  let espera;
+  marco.addEventListener("load", () => {
+    clearTimeout(espera);
+    marco.parentElement.removeAttribute("aria-busy");
+  });
   const opciones = dialogo.querySelectorAll("[data-widget]");
   function mostrar(boton) {
     opciones.forEach(b => b.setAttribute("aria-pressed", String(b === boton)));
@@ -173,6 +160,11 @@ function iniciarPartidos() {
     if (boton.dataset.widget.startsWith("league")) url.searchParams.set("team", "5719");
     marco.title = boton.textContent + " · " + boton.parentElement.getAttribute("aria-label");
     marco.parentElement.setAttribute("aria-busy", "true");
+    carga.textContent = "Cargando " + boton.textContent.toLowerCase() + "…";
+    clearTimeout(espera);
+    espera = setTimeout(() => {
+      carga.textContent = "Está tardando. Puedes consultar los enlaces oficiales de arriba.";
+    }, 10000);
     marco.src = url.href;
   }
   opciones.forEach(b => b.addEventListener("click", () => mostrar(b)));
@@ -181,7 +173,7 @@ function iniciarPartidos() {
     dialogo.showModal();
     mostrar(opciones[0]);
   });
-  dialogo.addEventListener("close", () => marco.removeAttribute("src"));
+  dialogo.addEventListener("close", () => { clearTimeout(espera); marco.removeAttribute("src"); });
   dialogo.addEventListener("click", e => {
     if (e.target !== dialogo) return;
     const { left, right, top, bottom } = dialogo.getBoundingClientRect();
@@ -190,12 +182,12 @@ function iniciarPartidos() {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { resumenPortada, accesoReciente };
+  module.exports = { ...require("./resumen"), accesoReciente };
 } else {
   iniciarPartidos();
   document.addEventListener("datosListos", () => {
     const videos = JSON.parse(document.getElementById("videos-semana")?.textContent || "[]");
-    const { titulares, semanas } = resumenPortada(window.ARTICULOS || [], window.PROGRAMAS || [], videos);
+    const { titulares, semanas } = resumenPortada(window.ARTICULOS || [], window.PROGRAMAS || [], videos, new Date(), window.NOVEDADES);
     iniciarTitulares(titulares);
     destacarPortada(titulares[0]);
     iniciarSemanas(semanas);

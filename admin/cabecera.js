@@ -14,6 +14,23 @@ const boton = barra.querySelector("button");
 const aviso = barra.querySelector("[role=status]");
 let dialogo;
 
+// Aviso informativo. Una caída de la API nunca impide entrar ni guardar.
+async function comprobarPublicacion() {
+  try {
+    const url = "https://api.github.com/repos/Samuuu07/fanaticos-del-futbol/actions/workflows/generar-articulos.yml/runs?branch=main&per_page=1";
+    const respuesta = await fetch(url, { cache: "no-store", credentials: "omit" });
+    if (!respuesta.ok) return;
+    const ultima = (await respuesta.json()).workflow_runs?.[0];
+    if (!["failure", "timed_out"].includes(ultima?.conclusion) || !barra.isConnected) return;
+    const enlace = document.createElement("a");
+    enlace.href = "https://github.com/Samuuu07/fanaticos-del-futbol/actions/runs/" + ultima.id;
+    enlace.target = "_blank";
+    enlace.rel = "noopener";
+    enlace.textContent = "Falló la última publicación · Ver detalles ↗";
+    aviso.replaceChildren(enlace);
+  } catch { /* No hay conexión con el servicio de avisos. */ }
+}
+
 function enColecciones() {
   return panel.querySelector('header nav a[href="#/"]') &&
     panel.querySelector('a[href^="#/collections/"]');
@@ -29,13 +46,14 @@ function sincronizar() {
     if (barra.isConnected) retirar();
   } else if (!barra.isConnected) {
     panel.before(barra);
+    comprobarPublicacion();
   }
 }
 
 boton.addEventListener("click", async () => {
   if (!enColecciones() || dialogo) return;
   boton.disabled = true;
-  aviso.textContent = "";
+  if (!aviso.querySelector("a")) aviso.textContent = "";
   try {
     const { plantilla } = await import("./estudio/plantilla.js");
     if (!barra.isConnected || !enColecciones()) return;

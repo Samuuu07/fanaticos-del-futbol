@@ -1,121 +1,231 @@
-// La descarga y la vista previa utilizan el mismo lienzo a resolución completa.
-export function dibujarTarjeta(canvas, datos, foto, escudo, vertical) {
-  const w = canvas.width = vertical ? 1080 : 1200;
-  const h = canvas.height = vertical ? 1920 : 630;
-  const c = canvas.getContext("2d");
-  const granate = "#c51a37";
-  const x = vertical ? 76 : 56;
-  const ancho = vertical ? w - 2 * x : 624;
-  function fuente(tam, tipo = "Oswald", peso = 700) {
-    c.font = peso + " " + tam + "px " + tipo + ", Arial, sans-serif";
-  }
-  function texto(str, x, y, color = "#ffffff", max = w) {
-    c.fillStyle = color;
-    c.fillText(str, x, y, max);
-  }
-  function barra(x, y, ancho, alto, color) {
-    c.fillStyle = color;
-    c.fillRect(x, y, ancho, alto);
-  }
-  function fundido(x1, y1, x2, y2, colores) {
-    const grad = c.createLinearGradient(x1, y1, x2, y2);
-    for (const [pos, color] of colores) grad.addColorStop(pos, color);
-    barra(0, 0, w, h, grad);
-  }
-  function foco(valor) {
-    if (valor?.endsWith("%")) return Math.max(0, Math.min(1, parseFloat(valor) / 100));
-    if (valor === "top" || valor === "left") return 0;
-    if (valor === "bottom" || valor === "right") return 1;
-    return .5;
-  }
-  const [fx, fy] = (datos.posicion || "center center").split(" ");
-  const izq = vertical ? 0 : 500;
-  const alto = vertical ? 1410 : h;
-  const escala = Math.max((w - izq) / foto.naturalWidth, alto / foto.naturalHeight);
-  const recorteX = (foto.naturalWidth - (w - izq) / escala) * foco(fx);
-  const recorteY = (foto.naturalHeight - alto / escala) * foco(fy);
-  barra(0, 0, w, h, "#111114");
-  c.drawImage(foto, recorteX, recorteY, (w - izq) / escala, alto / escala, izq, 0, w - izq, alto);
-  if (vertical) {
-    fundido(0, 0, 0, alto, [[0, "#09090cce"], [.34, "#09090c00"], [.54, "#11111400"], [1, "#111114"]]);
-    fundido(0, 1380, w, 1850, [[0, "#11111400"], [1, "#69152780"]]);
-  } else {
-    fundido(490, 0, 970, 0, [[0, "#111114"], [.28, "#111114ed"], [1, "#11111400"]]);
-  }
-  // Cabecera y franja de la categoría.
-  const logo = vertical ? 102 : 66;
-  const top = vertical ? 193 : 43;
-  c.beginPath();
-  c.arc(x + logo / 2, top + logo / 2, logo / 2, 0, Math.PI * 2);
-  c.fillStyle = "#fff";
-  c.fill();
-  c.drawImage(escudo, x, top, logo, logo);
-  fuente(vertical ? 46 : 31);
-  const marca = "FANÁTICOS DEL FÚTBOL";
-  const mx = x + logo + (vertical ? 22 : 14);
-  texto(marca, mx, top + logo * .7);
-  texto(".", mx + c.measureText(marca).width, top + logo * .7, "#ff465c");
+export const medidas = {
+  historia: [1080, 1920], vertical: [1080, 1350], cuadrada: [1080, 1080], horizontal: [1200, 630]
+};
 
-  const titular = datos.texto.trim().replace(/\s+/g, " ");
-  const limite = vertical ? 510 : 292;
-  let tam = vertical ? 114 : 75;
-  function repartir(maximo) {
-    const filas = [];
-    let actual = "";
-    for (const palabra of titular.split(" ")) {
-      const intento = actual ? actual + " " + palabra : palabra;
-      if (actual && c.measureText(intento).width > maximo) {
-        filas.push(actual);
-        actual = palabra;
-      } else actual = intento;
-    }
-    return [...filas, actual];
+export function dibujarTarjeta(canvas, datos, foto, escudo, formato) {
+  const [w,h] = medidas[formato];
+  canvas.width = w;
+  canvas.height = h;
+  const c = canvas.getContext("2d");
+  const historia = formato === "historia";
+  const horizontal = formato === "horizontal";
+  const editorial = datos.tema === "editorial";
+  const cita = datos.tema === "cita";
+  const radio = datos.tema === "radio";
+  const entrevista = datos.tema === "entrevista";
+  const blancoNegro = datos.tema === "blanquinegra";
+  const fondo = editorial ? "#f5f2eb" : radio ? "#190c1b" : "#101015";
+  const papel = editorial || (datos.manual && blancoNegro);
+  const tinta = papel ? "#181820" : "#fff";
+  const acento = papel ? "#aa1632" : "#ff536d";
+  const margen = horizontal ? 54 : 70;
+  const ancho = horizontal ? 590 : w - margen * 2;
+  const inicio = historia ? 196 : horizontal ? 48 : 59;
+  const base = historia ? 1555 : h - (horizontal ? 86 : 122);
+  const logo = horizontal ? 64 : historia ? 102 : 80;
+  const familia = (px, fuente = "Oswald", peso = 700) => { c.font = peso + " " + px + "px " + fuente + ", Arial, sans-serif"; };
+  function rect(x,y,b,a,color) {
+    c.fillStyle = color;
+    c.fillRect(x,y,b,a);
   }
-  let lineas;
-  do {
-    fuente(tam);
-    lineas = repartir(ancho);
-    if (lineas.length * tam * 1.16 <= limite || tam <= 24) break;
-    tam -= 2;
-  } while (true);
-  // Equilibrar la longitud de las líneas sin reducir el tamaño del titular.
-  for (let maximo = ancho * .96; maximo >= ancho * .65; maximo -= ancho * .04) {
-    const filas = repartir(maximo);
-    if (filas.length > lineas.length) break;
-    lineas = filas;
+  function escribir(t,x,y,color = tinta,maximo = ancho) {
+    c.fillStyle = color;
+    c.fillText(t,x,y,maximo);
   }
-  const paso = Math.min(tam * 1.16, limite / lineas.length);
-  const fin = vertical ? 1485 : 492;
-  const y = fin - paso * lineas.length;
-  if (vertical) fundido(0, y - 320, 0, y + 100, [[0, "#11111400"], [1, "#111114cb"]]);
-  const categoria = (datos.cita ? "Fragmento" : datos.categoria || "Artículo").toLocaleUpperCase("es");
-  const etiqueta = vertical ? 32 : 20;
-  fuente(etiqueta, "Inter");
-  const icono = datos.video ? etiqueta * 1.24 : 0;
-  const largo = Math.min(c.measureText(categoria).width + icono, ancho * .52) + etiqueta;
-  const cy = y - etiqueta * 1.46;
-  barra(x, cy - etiqueta * 1.33, largo, etiqueta * 1.82, granate);
-  if (datos.video) {
+  function ajustarTexto(t,largo,altura,tam,fuente) {
+    let lineas;
+    do {
+      familia(tam, fuente);
+      lineas = [""];
+      for (const palabra of t.trim().split(/\s+/)) {
+        const i = lineas.length - 1;
+        const siguiente = (lineas[i] + " " + palabra).trim();
+        if (lineas[i] && c.measureText(siguiente).width > largo) lineas.push(palabra);
+        else lineas[i] = siguiente;
+      }
+      if (lineas.length * tam * 1.18 <= altura) break;
+      tam -= 2;
+    } while (tam > 12);
+    const paso = Math.min(altura / lineas.length, tam * 1.18);
+    return { lineas, paso, tam, fuente, largo, alto: paso * lineas.length };
+  }
+  function imprimir({ lineas, paso, tam, fuente, largo }, x, arriba) {
+    familia(tam, fuente);
+    lineas.forEach((l,i) => escribir(l,x,arriba + i * paso + paso * .82,tinta,largo));
+  }
+  function bloque(t,x,fin,largo,altura,tam,fuente = "Oswald") {
+    const texto = ajustarTexto(t,largo,altura,tam,fuente);
+    imprimir(texto,x,fin-texto.alto);
+    return fin-texto.alto;
+  }
+
+  const semanal = datos.destacados?.length;
+  const fin = semanal ? Math.round(base * (horizontal ? .44 : .55)) : base - (horizontal ? 37 : 61);
+  const tipo = (datos.cita ? "Fragmento" : datos.categoria || "Artículo").toLocaleUpperCase("es");
+
+  // Ajustar siempre desde la imagen original, con las proporciones intactas.
+  function fotografia(izq,alto) {
+    const escala = Math.max((w-izq)/foto.naturalWidth, alto/foto.naturalHeight) * datos.zoom;
+    const [fx,fy] = datos.posicion.split(" ").map(p => parseFloat(p)/100);
+    const dx = Math.max(0, foto.naturalWidth * escala - (w-izq));
+    const dy = Math.max(0, foto.naturalHeight * escala - alto);
+    canvas.dataset.margen = [dx,dy].join(",");
+    c.save();
+    if (blancoNegro) c.filter = "grayscale(100%) contrast(110%)";
+    c.drawImage(foto,dx*fx/escala,dy*fy/escala,(w-izq)/escala,alto/escala,izq,0,w-izq,alto);
+    c.restore();
+  }
+  function marca(color) {
+    c.fillStyle="#fff";
     c.beginPath();
-    c.moveTo(x + etiqueta * .5, cy - etiqueta * .88);
-    c.lineTo(x + etiqueta * 1.35, cy - etiqueta * .38);
-    c.lineTo(x + etiqueta * .5, cy + etiqueta * .12);
-    c.fillStyle = "#fff";
+    c.arc(margen+logo/2,inicio+logo/2,logo/2,0,Math.PI*2);
     c.fill();
+    c.drawImage(escudo,margen,inicio,logo,logo);
+    familia(horizontal ? 31 : 44);
+    const mx=margen+logo+18;
+    escribir("FANÁTICOS DEL FÚTBOL",mx,inicio+logo*.7,color);
+    escribir(".",mx+c.measureText("FANÁTICOS DEL FÚTBOL").width,inicio+logo*.7,acento);
   }
-  texto(categoria, x + etiqueta / 2 + icono, cy, "#fff", largo - etiqueta - icono);
-  fuente(etiqueta * .94, "Inter", 600);
-  texto(datos.fecha, x + largo + etiqueta, cy, "#fff");
-  fuente(tam);
-  lineas.forEach((linea, i) => texto(linea, x, y + i * paso + tam, "#fff", ancho));
-  const base = vertical ? 1555 : 544;
-  barra(x, base, ancho, 2, "#ffffff45");
-  barra(x, base, ancho * .16, 5, granate);
-  fuente(vertical ? 32 : 22, "Inter", 600);
-  texto("@fanaticosdelfutbolll", x, base + (vertical ? 68 : 48), "#f6f5f4");
-  c.save();
-  c.translate(x + ancho - 76, base + (vertical ? 35 : 22));
-  c.transform(1, 0, -.33, 1, 0, 0);
-  for (let i = 0; i < 3; i++) barra(i * 28, 0, 16, vertical ? 34 : 24, i === 2 ? granate : "#fff");
-  c.restore();
+  function automatica() {
+    const izq = horizontal ? 500 : 0;
+    const alto = horizontal ? h : fin + 40;
+    rect(0,0,w,h,fondo);
+    fotografia(izq,alto);
+    const grad = horizontal ? c.createLinearGradient(izq,0,w,0) : c.createLinearGradient(0,0,0,alto);
+    if (horizontal) {
+      grad.addColorStop(0,fondo);
+      grad.addColorStop(.24,fondo+"ed");
+      grad.addColorStop(.9,fondo+"00");
+    } else {
+      grad.addColorStop(0,fondo+"ef");
+      grad.addColorStop(historia ? .18 : .12,fondo+"bc");
+      grad.addColorStop(.36,fondo+(semanal ? "72" : "05"));
+      grad.addColorStop(.83,fondo+"ee");
+      grad.addColorStop(1,fondo);
+    }
+    rect(izq,0,w-izq,alto,grad);
+    if (blancoNegro) {
+      c.save();
+      c.transform(1,0,-.26,1,0,0);
+      for(let i=0;i<3;i++) rect(w-95+i*34,0,18,h,"#bc1935b0");
+      c.restore();
+    }
+    if (entrevista) {
+      c.save();
+      c.translate(w-margen-50, horizontal ? h-98 : inicio+logo/2);
+      c.fillStyle="#be1637";
+      c.beginPath(); c.arc(0,0,44,0,2*Math.PI); c.fill();
+      c.fillStyle="#fff"; c.beginPath(); c.moveTo(-11,-17); c.lineTo(17,0); c.lineTo(-11,17); c.fill();
+      c.restore();
+    }
+    marca(tinta);
+    const etiqueta = horizontal ? 20 : 29;
+    const titulo = cita ? "«" + datos.texto.replace(/^[«“]|[»”]$/g,"") + "»" : datos.texto;
+    const espacio = Math.min(historia ? 540 : horizontal ? 290 : 365, fin-inicio-logo-3*etiqueta-15);
+    const arriba = bloque(titulo,margen,fin,ancho,espacio,horizontal ? 73 : historia ? 112 : 93,editorial || cita ? "Georgia" : "Oswald");
+    familia(etiqueta,"Inter");
+    const largo = Math.min(c.measureText(tipo).width,ancho*.52)+etiqueta;
+    const cy = arriba - etiqueta*1.35;
+    rect(margen,cy-etiqueta*1.28,largo,etiqueta*1.8,"#bd1933");
+    escribir(tipo,margen+etiqueta/2,cy,"#fff",largo-etiqueta);
+    escribir(datos.fecha,margen+largo+etiqueta,cy,tinta,ancho-largo-etiqueta);
+  }
+
+  // Repartir los titulares cortos sin dejar una palabra sola al final.
+  function equilibrar(lineas) {
+    if (lineas.length > 4) return;
+    const anchoDe = t => c.measureText(t).width;
+    for (let i = lineas.length-1; i > 0; i--) {
+      const palabras = lineas[i-1].split(" ");
+      while (palabras.length > 1) {
+        const siguiente = palabras.pop() + " " + lineas[i];
+        if (anchoDe(siguiente) >= anchoDe(lineas[i-1])) break;
+        lineas[i-1] = palabras.join(" ");
+        lineas[i] = siguiente;
+      }
+    }
+  }
+
+  function manual() {
+    const crema = "#f7f5ef", vino = "#390c1c";
+    const corte = margen + ancho + 42;
+    const etiqueta = horizontal ? 19 : 29;
+    const titulo = blancoNegro ? datos.texto.toLocaleUpperCase("es") : datos.texto.replace(/^[«“"](.+)[»”"]$/s,"$1");
+    const maxAlto = horizontal ? (semanal ? 72 : 268) : Math.min(h*.32,fin-inicio-logo-180);
+    const tam = horizontal ? 66 : historia ? 114 : 94;
+    const texto = ajustarTexto(titulo,ancho,maxAlto,cita ? tam*.86 : tam,cita ? "Georgia" : "Oswald");
+    equilibrar(texto.lineas);
+    const arriba = horizontal ? (inicio+logo+fin-texto.alto)/2+34 : fin-texto.alto;
+    const linea = arriba - (horizontal ? 20 : 34);
+    const alto = horizontal ? h : linea - 68;
+    const izq = horizontal ? corte : 0;
+    rect(0,0,w,h,blancoNegro ? crema : vino);
+    fotografia(izq,alto);
+    if (!horizontal) {
+      const sombra = c.createLinearGradient(0,0,0,inicio+logo+150);
+      sombra.addColorStop(0,"#08070bee");
+      sombra.addColorStop(.64,"#08070b88");
+      sombra.addColorStop(1,"#08070b00");
+      rect(0,0,w,alto,sombra);
+    }
+    if (blancoNegro) {
+      // Franja de la camiseta en la unión de la foto con el titular.
+      if (horizontal) rect(corte,0,9,h,acento);
+      else rect(0,alto-9,w,9,acento);
+      for (let i=0;i<5;i++) {
+        const color = i%2 ? crema : "#111115";
+        if (horizontal) rect(corte-35+i*14,h-105,14,105,color);
+        else rect(w-margen-150+i*30,alto-55,30,55,color);
+      }
+    } else {
+      const grad = horizontal ? c.createLinearGradient(izq,0,w,0) : c.createLinearGradient(0,alto*.42,0,alto);
+      grad.addColorStop(0,horizontal ? vino : vino+"00");
+      grad.addColorStop(1,horizontal ? vino+"00" : vino);
+      rect(izq,0,w-izq,alto,grad);
+    }
+    marca(horizontal ? tinta : "#fff");
+    const offset = cita ? etiqueta*3.4 : etiqueta*.85;
+    if (cita) {
+      c.font = "bold "+etiqueta*6+"px Georgia, serif";
+      escribir("“",margen-4,linea+etiqueta*2.7,"#ff8595",offset-12);
+    } else {
+      rect(margen,linea-etiqueta,etiqueta*.31,etiqueta*1.1,acento);
+    }
+    familia(etiqueta,"Inter");
+    const largo = Math.min(c.measureText(tipo).width,ancho*.51);
+    escribir(tipo,margen+offset,linea,blancoNegro ? acento : "#ffadba",largo);
+    const fechaX = offset+largo+etiqueta;
+    escribir(datos.fecha,margen+fechaX,linea,tinta,ancho-fechaX);
+    imprimir(texto,margen,arriba);
+  }
+  // Automática conserva sus variantes originales, también para Análisis y citas.
+  if (datos.manual) manual();
+  else automatica();
+  if (semanal) {
+    const paso=(base-fin-14)/3;
+    datos.destacados.forEach((item,i)=>{
+      const y=fin+paso*i+10;
+      rect(margen,y,ancho,2,papel?"#1113":"#fff4");
+      familia(horizontal?16:24,"Inter");
+      escribir("0"+(i+1)+"   /   "+item.tipo.toLocaleUpperCase("es"),margen,y+paso*.29,acento);
+      bloque(item.titulo,margen,y+paso*.89,ancho,paso*.53,horizontal?26:44);
+    });
+  }
+  rect(margen,base,ancho,2,papel?"#1113":"#fff5");
+  rect(margen,base,ancho*.16,6,"#c51634");
+  familia(horizontal?22:30,"Inter",600);
+  escribir("@fanaticosdelfutbolll",margen,base+(horizontal?49:66));
+  const final=margen+ancho;
+  if(radio){
+    for(let i=0;i<32;i++){
+      const largo=7+Math.abs(Math.sin(i*1.74)*Math.cos(i*.32))*(horizontal?30:55);
+      rect(final-i*6,base+(horizontal?40:54)-largo/2,3,largo,i%3?acento:tinta);
+    }
+  } else {
+    c.save();
+    c.translate(final-76,base+(horizontal?22:34));
+    c.transform(1,0,-.33,1,0,0);
+    for(let i=0;i<3;i++)rect(i*28,0,16,horizontal?24:34,i===2?acento:tinta);
+    c.restore();
+  }
 }
