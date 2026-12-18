@@ -9,6 +9,7 @@ on:
       - "data/programas.json"
       - "scripts/**"
       - "js/validar-articulos.js"
+      - "js/validar-colecciones.js"
       - "js/origen-video.js"
       - "js/imagenes.js"
   workflow_dispatch:
@@ -44,7 +45,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add articulos/ videos/ data/articulos-publicados.json data/novedades.json index.html videos.html sitemap.xml
+          git add articulos/ videos/ data/articulos-publicados.json data/videos-publicados.json data/programas-publicados.json data/novedades.json index.html videos.html sitemap.xml
           if git diff --staged --quiet; then
             echo "Sin cambios que publicar."
           else

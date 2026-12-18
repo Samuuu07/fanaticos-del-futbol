@@ -108,7 +108,7 @@ async function cargar(coleccion) {
   $("details").hidden = true;
   estado.textContent = "Cargando publicaciones…";
   try {
-    const respuesta = await fetch(new URL("data/" + tipo + ".json", web), { cache: "no-store", signal });
+    const respuesta = await fetch(new URL("data/" + tipo + "-publicados.json", web), { cache: "no-store", signal });
     if (!respuesta.ok) throw Error();
     const datos = await respuesta.json();
     if (signal.aborted) return;

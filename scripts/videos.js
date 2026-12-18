@@ -1,16 +1,12 @@
-const { escapeHtml, slugLooksValid } = require("./html");
+const { escapeHtml } = require("./html");
+const { validarColeccion } = require("../js/validar-colecciones");
 const { imagenParaWeb } = require("../js/imagenes");
 
 const { resolverOrigen } = require("../js/origen-video");
 
 function prepararVideos(data) {
-  const ids = new Set();
-  const videos = (data.videos || []).map(video => {
-    if (!slugLooksValid(video.id) || ids.has(video.id)) {
-      throw new Error("Identificador de vídeo inválido o repetido: " + video.id);
-    }
-    ids.add(video.id);
-
+  validarColeccion("videos", data?.videos);
+  const videos = data.videos.map(video => {
     const origenData = resolverOrigen(video);
 
     const imagen = String(video.imagen || "").replace(/^\/?(img\/)/, "$1");

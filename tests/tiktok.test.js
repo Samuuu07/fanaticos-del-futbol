@@ -19,13 +19,13 @@ const redirect = destino => new Response(null, { status: 302, headers: { locatio
 test("el CMS acepta vm, vt, /t/ y el enlace completo, y sigue rechazando datos no válidos", () => {
   let guardar;
   const contexto = vm.createContext({ URL, CMS: { registerEventListener: e => guardar = e.handler } });
-  for (const script of ["js/origen-video.js", "admin/validar-contenido.js"]) {
+  for (const script of ["js/origen-video.js", "js/validar-colecciones.js", "admin/validar-contenido.js"]) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, "..", script), "utf8"), contexto);
   }
   const enviar = videos => guardar({
-    entry: { get: () => "videos", getIn: () => videos.map(v => ({ toJS: () => v })) }
+    entry: { get: k => k === "collection" ? "videos" : '{"videos":[]}', getIn: () => ({ toJS: () => videos }) }
   });
-  enviar([...urls, salida, "vm.tiktok.com/ZAABCD1/"].map(video));
+  enviar([...urls, salida, "vm.tiktok.com/ZAABCD1/"].map((url, i) => ({ ...video(url), id: "video-" + i })));
   assert.throws(() => enviar([video("https://vm.tiktok.com/")]));
   assert.throws(() => enviar([video("https://vm.tiktok.com.example/a12345")]));
   assert.throws(() => enviar([{ ...video(urls[0]), archivo: "videos/archivo.mp4" }]));

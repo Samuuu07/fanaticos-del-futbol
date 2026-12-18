@@ -33,6 +33,8 @@ function sitio(t) {
   }
   guardar("data/articulos.json", { articulos: [articulo, ...otros] });
   guardar("data/videos.json", { videos: [] });
+  guardar("data/programas.json", { programas: [] });
+  guardar("data/programas-publicados.json", { programas: [] });
   generar();
   return { ruta, guardar, leer, generar };
 }
@@ -72,7 +74,8 @@ test("un artículo y el primer vídeo aparecen en las páginas y el sitemap, y s
   }
   guardar("data/articulos.json", { articulos: [articulo, ...otros] });
   guardar("data/videos.json", { videos: [] });
-  generar();
+  assert.throws(() => generar(), /vacía/);
+  generar("--permitir-borrado-videos");
   assert.ok(!fs.existsSync(ruta("articulos/nuevo.html")));
   assert.ok(!fs.existsSync(ruta("videos/entrevista.html")));
   assert.doesNotMatch(leer("sitemap.xml"), /entrevista.html|nuevo.html/);
@@ -111,9 +114,11 @@ test("los Reels usan la ficha propia y conviven con entradas de Instagram, TikTo
 });
 
 test("la portada lee solo artículos publicados y los programas se actualizan por separado", async t => {
-  const { guardar, leer } = sitio(t);
+  const { guardar, leer, generar } = sitio(t);
   const programa = { titulo: "Programa nuevo", fecha: articulo.fecha, link: "https://open.spotify.com/episode/123" };
   guardar("data/programas.json", { programas: [programa] });
+  generar();
+  guardar("data/programas.json", {});
   guardar("data/articulos.json", {});
   const contexto = {
     window: {}, Event, document: { addEventListener() {}, dispatchEvent() {} },
@@ -124,3 +129,40 @@ test("la portada lee solo artículos publicados y los programas se actualizan po
   assert.equal(contexto.window.ARTICULOS.length, 3);
   assert.equal(contexto.window.PROGRAMAS[0].link, programa.link);
 });
+
+for (const tipo of ["videos", "programas"]) {
+  test(tipo + ": un JSON dañado, vacío o recortado no modifica ninguna salida", t => {
+    const { guardar, leer, generar, ruta } = sitio(t);
+    const piezas = ["uno", "dos", "tres"].map(id => tipo === "videos"
+      ? { ...video, id } : { titulo: id, fecha: articulo.fecha, link: "https://example.com/" + id });
+    const archivo = "data/" + tipo + ".json";
+    guardar(archivo, { [tipo]: piezas });
+    generar();
+    const salidas = ["index.html", "videos.html", "sitemap.xml", "data/novedades.json",
+      "data/articulos-publicados.json", "data/programas-publicados.json", "data/videos-publicados.json",
+      ...fs.readdirSync(ruta("videos")).map(f => "videos/" + f)];
+    const original = salidas.map(leer);
+    const permiso = "--permitir-borrado-" + tipo;
+    for (const lista of [undefined, null, {}, [null], [{ titulo: "Faltan campos" }]]) {
+      guardar(archivo, { [tipo]: lista });
+      assert.throws(() => generar(permiso), /Falta/);
+      assert.deepEqual(salidas.map(leer), original);
+    }
+    fs.writeFileSync(ruta(archivo), '{"lista":[');
+    assert.throws(() => generar(), /SyntaxError/);
+    assert.deepEqual(salidas.map(leer), original);
+    for (const lista of [[], piezas.slice(0, 1)]) {
+      guardar(archivo, { [tipo]: lista });
+      assert.throws(() => generar(), /vacía|retirarían/);
+      assert.deepEqual(salidas.map(leer), original);
+    }
+    const editadas = piezas.slice(1).reverse();
+    editadas[0].titulo = "Corregido";
+    guardar(archivo, { [tipo]: editadas });
+    generar();
+    assert.deepEqual(JSON.parse(leer("data/" + tipo + "-publicados.json"))[tipo], editadas);
+    guardar(archivo, { [tipo]: [] });
+    generar(permiso);
+    assert.deepEqual(JSON.parse(leer("data/" + tipo + "-publicados.json"))[tipo], []);
+  });
+}

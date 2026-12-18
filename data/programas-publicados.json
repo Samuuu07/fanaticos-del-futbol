@@ -1,0 +1,87 @@
+{
+  "programas": [
+    {
+      "imagen_pos": "center center",
+      "fecha": "15/12/2026",
+      "imagen": "img/whatsapp-image-2026-09-30-at-22.09.15.jpeg",
+      "link": "https://open.spotify.com/episode/1SXFnN40mtQrenixpevoxf?si=AjWqV6EpRZGT18c7iEH6Uw&utm_source=copy-link",
+      "titulo": "#11 Fanáticos del Burgos Mll-BCF (1-0)"
+    },
+    {
+      "imagen_pos": "92% 5%",
+      "titulo": "#10 Fanáticos del Burgos EIB-BCF (3-0)",
+      "imagen": "img/whatsapp-image-2026-09-30-at-22.09.15.jpeg",
+      "fecha": "01/12/2026",
+      "link": "https://open.spotify.com/episode/0gMoiQvlPtDRf8QNjXvKga?si=84mYZmdVRJakSuxaDbppXg&utm_source=copy-link"
+    },
+    {
+      "imagen_pos": "center center",
+      "link": "https://open.spotify.com/episode/2uqG7GmfXlGfJfvlX0YJsB?si=wpF8IGSaSDGOx9omfNNTYg&utm_source=copy-link",
+      "fecha": "24/11/2026",
+      "imagen": "img/whatsapp-image-2026-09-30-at-22.09.15.jpeg",
+      "titulo": "#9 Fanáticos del Burgos BCF-ALB (1-0)"
+    },
+    {
+      "imagen_pos": "center center",
+      "link": "https://open.spotify.com/episode/0ccnUJC3qQuSsCXCPiYcAm?si=WnjFunxuQpa2nn43rbP21g&utm_source=copy-link",
+      "fecha": "17/11/2026",
+      "titulo": "#8 Fanáticos del Burgos LEG-BCF (3-1)",
+      "imagen": "img/whatsapp-image-2026-09-30-at-22.09.15.jpeg"
+    },
+    {
+      "imagen_pos": "center center",
+      "link": "https://open.spotify.com/episode/4jR0w8553KjsnGwjraPneO?si=GqbYGYNhRziqBvIZu5LWVA&utm_source=copy-link",
+      "imagen": "img/whatsapp-image-2026-09-30-at-22.09.15.jpeg",
+      "fecha": "10/11/2026",
+      "titulo": "#7 Fanáticos del Burgos BCF-CEL (2-1)"
+    },
+    {
+      "imagen_pos": "center center",
+      "link": "https://open.spotify.com/episode/43wjMP3lPdYyvkzNlDsWzD?si=bd9e99hASCKoVBD36A-xlg&utm_source=whatsapp",
+      "titulo": "#6 Fanáticos del Burgos BCF-CAS (1-1)",
+      "fecha": "03/11/2026",
+      "imagen": "img/whatsapp-image-2026-09-30-at-22.09.15.jpeg"
+    },
+    {
+      "imagen_pos": "center center",
+      "link": "https://open.spotify.com/episode/1oyUzdMtl3iST6sq2NE180?si=po_FWSPeTTS5duVaf80_nA&utm_source=copy-link",
+      "imagen": "img/whatsapp-image-2026-09-30-at-22.09.15.jpeg",
+      "fecha": "27/10/2026",
+      "titulo": "#5 Fanáticos del Burgos AND-BCF (2-3) "
+    },
+    {
+      "imagen_pos": "center center",
+      "fecha": "20/10/2026",
+      "link": "https://open.spotify.com/episode/4S3vxqQKadgxQ97WjS7AY4?si=ahfo8p7aScm9pgCv8tWr5w&utm_source=copy-link",
+      "imagen": "img/whatsapp-image-2026-09-30-at-22.09.15.jpeg",
+      "titulo": "#4 Fanáticos del Burgos BCF-SAB (1-0)"
+    },
+    {
+      "imagen_pos": "49% 62%",
+      "link": "https://open.spotify.com/episode/0cj857JzCIzeM9JLI2o3c5?si=mNYrUSP3Q-yUw0iFMVFMyg&utm_source=whatsapp",
+      "titulo": "#3 Fanáticos del Burgos BCF-GCF (0-1)",
+      "fecha": "13/10/2026",
+      "imagen": "img/whatsapp-image-2026-09-30-at-22.09.15.jpeg"
+    },
+    {
+      "imagen_pos": "50% 62%",
+      "fecha": "06/10/2026",
+      "link": "https://open.spotify.com/episode/3cfxliwqt66zJhDksl7Jsz?si=nab-ym3RRY-iKbdEfxhGJg&utm_source=copy-link",
+      "titulo": "#2 Fanáticos del Burgos ALM-BCF (2-1)",
+      "imagen": "img/whatsapp-image-2026-09-30-at-22.09.15.jpeg"
+    },
+    {
+      "titulo": "#1 Fanáticos del Burgos BCF-ELD (1-0)  ",
+      "fecha": "29/09/2026",
+      "link": "https://open.spotify.com/episode/0NoevSdjDb0qFFAZmQFuRC?si=rMTOc4oeRbOzJypBr1VZ8Q&utm_source=copy-link",
+      "imagen": "img/whatsapp-image-2026-09-30-at-22.09.15.jpeg",
+      "imagen_pos": "50% 50%"
+    },
+    {
+      "titulo": "#202 Jornada 2 Sporting-Burgos CF (1-0)",
+      "fecha": "24/08/2026",
+      "imagen": "img/adelante-campeadores-sporting_200x200.jpg",
+      "link": "https://open.spotify.com/episode/2AoUSFZ67aZ9qztJcWkceh?si=Omo-gStYSX6-VbAwQm7SfQ&utm_source=copy-link"
+    }
+  ]
+}

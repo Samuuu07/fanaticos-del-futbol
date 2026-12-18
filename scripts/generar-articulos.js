@@ -2,16 +2,16 @@
 /* ============================================================
    FANÁTICOS DEL FÚTBOL — Generador de contenido estático
    ------------------------------------------------------------
-   Lee data/articulos.json y data/videos.json y genera:
+   Lee artículos, vídeos y programas de data/ y genera:
      - articulos/<id>.html   (uno por artículo, con Open Graph
        reales, diseño idéntico a la web, sin depender de JS
        para pintar el contenido)
      - videos/<id>.html       y tarjetas en index.html y videos.html
-     - data/articulos-publicados.json (última colección válida para la web)
+     - data/*-publicados.json (últimas colecciones válidas para la web)
      - sitemap.xml            (páginas fijas, artículos y vídeos)
 
    Se ejecuta automáticamente desde GitHub Actions cada vez que
-   cambia uno de los dos JSON. El "id" de cada artículo (campo
+   cambia uno de los tres JSON. El "id" de cada artículo (campo
    fijo, ya validado por el CMS) es la única fuente de verdad
    para la URL — nunca se recalcula desde el título aquí.
    ============================================================ */
@@ -19,6 +19,7 @@
 const fs = require("fs");
 const { escapeHtml } = require("./html");
 const { validarArticulos } = require("../js/validar-articulos");
+const { validarColeccion, comprobarRetiradas } = require("../js/validar-colecciones");
 const { imagenParaWeb } = require("../js/imagenes");
 const { prepararVideos, contenidoVideo, tarjetasVideo, actualizarBloque } = require("./videos");
 const { completarTikToks } = require("./tiktok");
@@ -335,9 +336,42 @@ function paginaDetalle({ canonical, imagenAbs, tituloEsc, resumenEsc, bodyClass,
 `;
 }
 
+// Validar todas las entradas antes de tocar HTML, cachés, índices o copias publicadas.
+const datos = path.join(ROOT, "data");
+function leerColeccion(tipo, publicada = false) {
+  const archivo = path.join(datos, tipo + (publicada ? "-publicados" : "") + ".json");
+  const lista = JSON.parse(fs.readFileSync(archivo, "utf8"))?.[tipo];
+  validarColeccion(tipo, lista);
+  return lista;
+}
+
+function protegerColeccion(tipo, lista, anteriores) {
+  // La excepción se aplica solo a la colección indicada y nunca a datos mal formados.
+  const permiso = "--permitir-borrado-" + tipo;
+  if (process.argv.includes(permiso)) return;
+  try {
+    comprobarRetiradas(tipo, anteriores, lista);
+  } catch (error) {
+    throw new Error(error.message + " Para una retirada intencionada, usa " + permiso);
+  }
+}
+
 /* ---------- Generar los HTML ---------- */
 async function generar() {
-  const videos = prepararVideos(JSON.parse(fs.readFileSync(path.join(ROOT, "data", "videos.json"), "utf8")));
+  const carpetaVideos = path.join(ROOT, "videos");
+  const fichas = fs.existsSync(carpetaVideos)
+    ? fs.readdirSync(carpetaVideos).filter(file => file.endsWith(".html"))
+    : [];
+  const originales = leerColeccion("videos");
+  const programas = leerColeccion("programas");
+  const videos = prepararVideos({ videos: originales });
+  const ids = new Set(fichas.map(file => file.slice(0, -5)));
+  if (fs.existsSync(path.join(datos, "videos-publicados.json"))) {
+    for (const pieza of leerColeccion("videos", true)) ids.add(pieza.id);
+  }
+  protegerColeccion("videos", originales, Array.from(ids, id => ({ id })));
+  // Los programas no tienen fichas HTML. Su copia anterior es la referencia de bajas.
+  protegerColeccion("programas", programas, leerColeccion("programas", true));
   const archivoVideos = tarjetasVideo(videos, false);
   const portadaVideos = tarjetasVideo(videos, true);
   const paginasConVideos = [
@@ -345,7 +379,6 @@ async function generar() {
     [path.join(ROOT, "index.html"), portadaVideos]
   ].map(([archivo, bloque]) => [archivo, actualizarBloque(fs.readFileSync(archivo, "utf8"), bloque)]);
 
-  const carpetaVideos = path.join(ROOT, "videos");
   await completarTikToks(videos, path.join(carpetaVideos, "tiktok.json"));
   if (!fs.existsSync(OUTPUT_DIR)) fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
@@ -377,8 +410,8 @@ async function generar() {
     });
     fs.writeFileSync(path.join(carpetaVideos, archivo), html, "utf8");
   }
-  for (const file of fs.readdirSync(carpetaVideos)) {
-    if (file.endsWith(".html") && !archivosVideos.has(file)) fs.unlinkSync(path.join(carpetaVideos, file));
+  for (const file of fichas) {
+    if (!archivosVideos.has(file)) fs.unlinkSync(path.join(carpetaVideos, file));
   }
   for (const [archivo, html] of paginasConVideos) {
     fs.writeFileSync(archivo, html, "utf8");
@@ -412,8 +445,10 @@ ${entradas.join("\n\n")}
 
   fs.writeFileSync(SITEMAP_PATH, sitemap, "utf8");
   // Solo exponer a la web una colección validada con sus páginas ya generadas.
-  fs.writeFileSync(path.join(ROOT, "data", "articulos-publicados.json"),
-    JSON.stringify({ articulos }, null, 2) + "\n", "utf8");
+  for (const [tipo, lista] of Object.entries({ articulos, videos: originales, programas })) {
+    fs.writeFileSync(path.join(datos, tipo + "-publicados.json"),
+      JSON.stringify({ [tipo]: lista }, null, 2) + "\n", "utf8");
+  }
   for (const file of retirados) fs.unlinkSync(path.join(OUTPUT_DIR, file));
   try {
     registrarNovedades(path.join(ROOT, "data"), articulos, videos);

@@ -9,7 +9,7 @@
      publicado no cambia de URL si se edita el título después,
      y publicar dos artículos con títulos parecidos no puede
      "robarle" la URL a uno ya publicado.
-   - articulos-publicados.json y programas.json se cargan y parsean de
+   - articulos-publicados.json y programas-publicados.json se cargan y parsean de
      forma independiente: si uno de los dos está roto, el otro
      sigue funcionando en vez de tirar todo el sitio a la vez.
    ============================================================ */
@@ -106,10 +106,10 @@ function fechaOrdenable(fecha) {
 
 async function cargarProgramas() {
   try {
-    const res = await fetch("data/programas.json", { cache: "no-store" });
+    const res = await fetch("data/programas-publicados.json", { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
-    window.PROGRAMAS = (data.programas || [])
+    window.PROGRAMAS = data.programas
       .sort((a, b) => fechaOrdenable(b.fecha).localeCompare(fechaOrdenable(a.fecha)))
       .map(p => ({
         titulo: p.titulo,
@@ -119,7 +119,7 @@ async function cargarProgramas() {
         link: p.link
       }));
   } catch (err) {
-    console.error("Error cargando data/programas.json:", err);
+    console.error("Error cargando data/programas-publicados.json:", err);
     window.PROGRAMAS = null;
     window.PROGRAMAS_ERROR = true;
   } finally {
