@@ -2,7 +2,7 @@ const { escapeHtml } = require("./html");
 const { createHash } = require("node:crypto");
 const { articleCardHTML, programRowHTML } = require("./tarjetas");
 const { actualizarBloque, tarjetasVideo } = require("./videos");
-const sitio = "https://samuuu07.github.io/fanaticos-del-futbol/";
+const sitio = "https://fanaticosdelfutbol.es/";
 const iso = p => p.fecha.split("/").reverse().join("-");
 const recientes = (a, b) => iso(b).localeCompare(iso(a));
 const seguro = datos => JSON.stringify(datos).replace(/</g, "\\u003c");
@@ -99,4 +99,4 @@ ${items.map(item => `<item><title>${escapeHtml(item.titulo)}</title>
 </channel></rss>\n`;
 }
 
-module.exports = { recientes, recomendaciones, cambios, esquema, listado, rss };
+module.exports = { sitio, recientes, recomendaciones, cambios, esquema, listado, rss };

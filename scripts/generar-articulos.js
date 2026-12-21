@@ -21,14 +21,13 @@ const { escapeHtml } = require("./html");
 const { validarArticulos } = require("../js/validar-articulos");
 const { validarFecha, validarColeccion, comprobarRetiradas } = require("../js/validar-colecciones");
 const { prepararMiniaturas, fuentes } = require("./miniaturas");
-const { recientes, recomendaciones, cambios, esquema, listado, rss } = require("./editorial");
+const { sitio, recientes, recomendaciones, cambios, esquema, listado, rss } = require("./editorial");
 const { prepararVideos, contenidoVideo } = require("./videos");
 const { completarTikToks } = require("./tiktok");
 const { registrarNovedades } = require("./novedades");
 const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
-const SITE_URL = "https://samuuu07.github.io/fanaticos-del-futbol";
 const ARTICLES_JSON = path.join(ROOT, "data", "articulos.json");
 const OUTPUT_DIR = path.join(ROOT, "articulos");
 const SITEMAP_PATH = path.join(ROOT, "sitemap.xml");
@@ -73,9 +72,8 @@ function markdownATextoPlano(texto) {
     .trim();
 }
 
-function absoluteUrl(relativePath) {
-  if (!relativePath) return SITE_URL + "/";
-  return `${SITE_URL}/${String(relativePath).replace(/^\/+/, "")}`;
+function absoluteUrl(relativePath = "") {
+  return sitio + relativePath.replace(/^\/+/, "");
 }
 
 
@@ -434,22 +432,22 @@ async function generar() {
   }
 
   /* ---------- Generar sitemap.xml ---------- */
-  function urlEntry(loc, changefreq, priority) {
-    const fecha = ediciones[loc.slice(SITE_URL.length + 1)]?.fecha;
+  function urlEntry(ruta, changefreq, priority) {
+    const fecha = ediciones[ruta]?.fecha;
     return `  <url>
-    <loc>${loc}</loc>${fecha ? "\n    <lastmod>" + fecha + "</lastmod>" : ""}
+    <loc>${absoluteUrl(ruta)}</loc>${fecha ? "\n    <lastmod>" + fecha + "</lastmod>" : ""}
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
   </url>`;
   }
 
   const entradas = [
-    urlEntry(`${SITE_URL}/`, "weekly", "1.0"),
-    urlEntry(`${SITE_URL}/articulos.html`, "weekly", "0.8"),
-    urlEntry(`${SITE_URL}/programas.html`, "weekly", "0.7"),
-    urlEntry(`${SITE_URL}/videos.html`, "weekly", "0.7"),
-    ...videos.map(v => urlEntry(absoluteUrl(`videos/${v.id}.html`), "monthly", "0.6")),
-    ...preparados.map(a => urlEntry(absoluteUrl(`articulos/${a.id}.html`), "monthly", "0.6"))
+    urlEntry("", "weekly", "1.0"),
+    urlEntry("articulos.html", "weekly", "0.8"),
+    urlEntry("programas.html", "weekly", "0.7"),
+    urlEntry("videos.html", "weekly", "0.7"),
+    ...videos.map(v => urlEntry(`videos/${v.id}.html`, "monthly", "0.6")),
+    ...preparados.map(a => urlEntry(`articulos/${a.id}.html`, "monthly", "0.6"))
   ];
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>

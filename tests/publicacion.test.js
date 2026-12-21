@@ -41,6 +41,37 @@ function sitio(t) {
   return { ruta, guardar, leer, generar };
 }
 
+test("el dominio de Pages coincide con los enlaces generados al publicar contenido nuevo", t => {
+  const raiz = nombre => fs.readFileSync(path.join(__dirname, "..", nombre), "utf8");
+  const base = "https://" + raiz("CNAME").trim() + "/";
+  assert.ok(raiz("robots.txt").includes("Sitemap: " + base + "sitemap.xml"));
+  assert.ok(raiz("404.html").includes('<base href="/">'));
+
+  const { guardar, leer, generar } = sitio(t);
+  guardar("data/videos.json", { videos: [video] });
+  const episodio = "https://open.spotify.com/episode/1SXFnN40mtQrenixpevoxf";
+  guardar("data/programas.json", { programas: [{ titulo: "Radio", fecha: articulo.fecha, link: episodio }] });
+  generar();
+  const sitemap = leer("sitemap.xml");
+  const rss = leer("feed.xml");
+  assert.ok(rss.includes(`<atom:link href="${base}feed.xml"`));
+  assert.ok(rss.includes(`<link>${episodio}</link>`));
+  for (const ruta of ["", "articulos.html", "videos.html", "programas.html", "articulos/primero.html", "videos/entrevista.html"]) {
+    const url = base + ruta;
+    const html = leer(ruta || "index.html");
+    assert.ok(sitemap.includes(`<loc>${url}</loc>`), ruta);
+    assert.ok(html.includes(`rel="canonical" href="${url}"`), ruta);
+    assert.ok(html.includes(`property="og:url" content="${url}"`), ruta);
+    assert.ok(html.includes(`property="og:image" content="${base}img/`), ruta);
+    if (!ruta.includes("/")) continue;
+    const ficha = JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
+    assert.equal(ficha.url, url);
+    assert.equal(ficha.publisher.url, base);
+    assert.equal((ficha.image || ficha.thumbnailUrl)[0], base + articulo.imagen);
+    assert.ok(rss.includes(`<link>${url}</link>`), ruta);
+  }
+});
+
 test("una colección incompleta o duplicada conserva toda la publicación anterior", t => {
   const { ruta, guardar, leer, generar } = sitio(t);
   const salidas = ["index.html", "videos.html", "sitemap.xml", "data/articulos-publicados.json",
