@@ -99,10 +99,6 @@
     "huella": "fd0c07656244bf78b3d7",
     "fecha": "2026-07-18"
   },
-  "videos/entrevista-sancris-ojeda.html": {
-    "huella": "d91d73b740195e569d96",
-    "fecha": "2025-09-09"
-  },
   "videos/entrevista-a-manolo-lama.html": {
     "huella": "c428db8e74d7d7464687",
     "fecha": "2026-12-21"
@@ -112,8 +108,8 @@
     "fecha": "2026-12-21"
   },
   "videos/preguntas-rapidas-con-areso.html": {
-    "huella": "39ea4e8dee8ea8d278e2",
-    "fecha": "2026-12-16"
+    "huella": "e9d746794b642f90208f",
+    "fecha": "2026-12-21"
   },
   "videos/entrevista-con-berjon.html": {
     "huella": "d665ccfe6ac4ee232f85",
@@ -122,5 +118,9 @@
   "videos/preguntas-rapidas-con-berjon.html": {
     "huella": "bd9958ba461e0bb08e12",
     "fecha": "2026-12-16"
+  },
+  "videos/entrevista-sancris-ojeda.html": {
+    "huella": "d91d73b740195e569d96",
+    "fecha": "2025-09-09"
   }
 }

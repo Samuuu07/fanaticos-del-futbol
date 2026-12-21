@@ -1,17 +1,6 @@
 {
   "videos": [
     {
-      "imagen_pos": "50% 27%",
-      "persona": "Alex Sancris y Dani Ojeda",
-      "url": "https://www.instagram.com/reel/DOZOv_8CPDY/?avpt=NWs5OG54NDJmZGw3",
-      "imagen": "img/img_5070.jpeg",
-      "tipo": "Entrevista",
-      "formato": "auto",
-      "titulo": "Entrevista Sancris y Ojeda",
-      "id": "entrevista-sancris-ojeda",
-      "fecha": "09/09/2025"
-    },
-    {
       "imagen_pos": "20% 11%",
       "persona": "Manolo Lama",
       "descripcion": "Entrevista con Manolo Lama en la que le preguntó sobre el Burgos CF.",
@@ -41,9 +30,9 @@
       "imagen": "img/img_4980.png",
       "tipo": "Entrevista",
       "formato": "auto",
-      "titulo": "PREGUNTAS RÁPIDAS CON ARESO",
+      "titulo": "Preguntas rápidas con Areso",
       "id": "preguntas-rapidas-con-areso",
-      "fecha": "16/12/2026"
+      "fecha": "04/06/2026"
     },
     {
       "imagen_pos": "50% 7%",
@@ -66,6 +55,17 @@
       "titulo": "Preguntas rápidas con Saúl Berjón",
       "id": "preguntas-rapidas-con-berjon",
       "fecha": "16/12/2026"
+    },
+    {
+      "imagen_pos": "50% 27%",
+      "persona": "Alex Sancris y Dani Ojeda",
+      "url": "https://www.instagram.com/reel/DOZOv_8CPDY/?avpt=NWs5OG54NDJmZGw3",
+      "imagen": "img/img_5070.jpeg",
+      "tipo": "Entrevista",
+      "formato": "auto",
+      "titulo": "Entrevista Sancris y Ojeda",
+      "id": "entrevista-sancris-ojeda",
+      "fecha": "09/09/2025"
     }
   ]
 }
