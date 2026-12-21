@@ -26,13 +26,6 @@
   </url>
 
   <url>
-    <loc>https://fanaticosdelfutbol.es/videos/entrevista-a-manolo-lama.html</loc>
-    <lastmod>2026-12-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-
-  <url>
     <loc>https://fanaticosdelfutbol.es/videos/entrevista-con-areso.html</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
@@ -56,6 +49,13 @@
   <url>
     <loc>https://fanaticosdelfutbol.es/videos/preguntas-rapidas-con-berjon.html</loc>
     <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://fanaticosdelfutbol.es/videos/entrevista-a-manolo-lama.html</loc>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
