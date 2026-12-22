@@ -1,0 +1,13 @@
+# GitHub Pages (Jekyll) sirve las colecciones validadas, no los originales
+# del editor. Decap lee y escribe los originales mediante la API de GitHub.
+exclude:
+  - scripts/
+  - tests/
+  - data/articulos.json
+  - data/programas.json
+  - data/videos.json
+  - data/ediciones.json
+  - videos/tiktok.json
+  - SECURITY.md
+  - node_modules/
+  - vendor/

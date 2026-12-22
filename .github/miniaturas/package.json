@@ -1,0 +1,7 @@
+{
+  "name": "miniaturas-fanaticos",
+  "private": true,
+  "dependencies": {
+    "sharp": "0.34.5"
+  }
+}

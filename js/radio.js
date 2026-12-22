@@ -9,32 +9,27 @@ function episodioSpotify(enlace) {
   }
 }
 
-// Spotify solo se carga al pedir un episodio. Compartimos la descarga entre pulsaciones.
-let apiSpotify;
-function cargarSpotify(reintentar = true) {
-  if (!apiSpotify) {
-    apiSpotify = new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      function fallo() {
-        clearTimeout(espera);
-        script.remove();
-        reject(new Error("Spotify no está disponible"));
-      }
-      const espera = setTimeout(fallo, 6000);
-      window.onSpotifyIframeApiReady = api => {
-        clearTimeout(espera);
-        resolve(api);
-      };
-      script.onerror = fallo;
-      script.src = "https://open.spotify.com/embed/iframe-api/v1";
-      document.head.append(script);
-    }).catch(error => {
-      apiSpotify = null;
-      if (reintentar) return cargarSpotify(false);
-      throw error;
-    });
+// Spotify se ejecuta en su propio origen. Los controles nativos siguen
+// disponibles aunque cambien los mensajes del reproductor incrustado.
+function conectarSpotify(marco, alPreparar, alActualizar) {
+  const origen = "https://open.spotify.com";
+  const enviar = command => marco.contentWindow?.postMessage({ command }, origen);
+  function recibir(evento) {
+    if (evento.origin !== origen || !marco.contentWindow || evento.source !== marco.contentWindow) return;
+    if (evento.data?.type === "ready") {
+      enviar("load_complete_ack");
+      alPreparar();
+      enviar("play");
+    } else if (evento.data?.type === "playback_update") {
+      alActualizar(evento.data.payload);
+    }
   }
-  return apiSpotify;
+  window.addEventListener("message", recibir);
+  return {
+    play: () => enviar("play"),
+    pause: () => enviar("pause"),
+    destroy: () => window.removeEventListener("message", recibir)
+  };
 }
 
 function iniciarRadio() {
@@ -90,7 +85,7 @@ function iniciarRadio() {
     anterior?.control?.destroy();
     contenido.replaceChildren();
   }
-  async function reproducir(id) {
+  function reproducir(id) {
     compactar(false);
     if (actual?.id === id) {
       actual.control?.play();
@@ -103,36 +98,20 @@ function iniciarRadio() {
     actual = episodio;
     panel.querySelector("a").href = "https://open.spotify.com/episode/" + id;
     if (!panel.isConnected) document.body.append(panel);
-    contenido.innerHTML = '<span role="status">Cargando episodio…</span><div></div>';
-    try {
-      const api = await cargarSpotify();
-      if (actual !== episodio) return;
-      const opciones = { uri: "spotify:episode:" + id, width: "100%", height: 152 };
-      api.createController(contenido.lastElementChild, opciones, control => {
-        if (actual !== episodio) return control.destroy();
-        episodio.control = control;
-        control.addListener("playback_update", ({ data }) => {
-          if (actual !== episodio) return;
-          const activo = data?.isPaused === false && !data.isBuffering &&
-            (!data.duration || data.position < data.duration);
-          indicarReproduccion(activo ? id : null);
-        });
-        control.addListener("ready", () => {
-          if (actual !== episodio) return;
-          contenido.querySelector('[role="status"]')?.remove();
-          pausa.hidden = false;
-          control.play();
-        });
-      });
-    } catch {
-      if (actual !== episodio) return;
-      // Si falla la API, se puede seguir dando al play en el reproductor estándar.
-      const marco = document.createElement("iframe");
-      marco.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
-      marco.src = "https://open.spotify.com/embed/episode/" + id;
-      contenido.replaceChildren(marco);
-    }
-    contenido.querySelector("iframe")?.setAttribute("title", "Episodio de Spotify");
+    const marco = document.createElement("iframe");
+    marco.title = "Episodio de Spotify";
+    marco.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+    marco.src = "https://open.spotify.com/embed/episode/" + id + "?utm_source=iframe-api";
+    const aviso = document.createElement("span");
+    aviso.setAttribute("role", "status");
+    aviso.textContent = "Cargando episodio…";
+    marco.addEventListener("load", () => aviso.remove(), { once: true });
+    episodio.control = conectarSpotify(marco, () => { pausa.hidden = false; }, data => {
+      const activo = data?.isPaused === false && !data.isBuffering &&
+        (!data.duration || data.position < data.duration);
+      indicarReproduccion(activo ? id : null);
+    });
+    contenido.replaceChildren(aviso, marco);
   }
   function ocultar() {
     detener();
@@ -159,5 +138,5 @@ function iniciarRadio() {
   });
 }
 
-if (typeof module !== "undefined" && module.exports) module.exports = { episodioSpotify };
+if (typeof module !== "undefined" && module.exports) module.exports = { episodioSpotify, conectarSpotify };
 else iniciarRadio();

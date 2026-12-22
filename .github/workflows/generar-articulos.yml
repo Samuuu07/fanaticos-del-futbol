@@ -7,6 +7,8 @@ on:
       - "data/articulos.json"
       - "data/videos.json"
       - "data/programas.json"
+      - ".github/workflows/generar-articulos.yml"
+      - ".github/miniaturas/**"
       - "scripts/**"
       - "js/validar-articulos.js"
       - "js/validar-colecciones.js"
@@ -16,11 +18,11 @@ on:
       - "js/resumen.js"
       - "tests/**"
       - "admin/estudio/**"
+      - "admin/index.html"
       - "admin/validar-contenido.js"
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: generar-contenido-${{ github.ref }}
@@ -28,31 +30,38 @@ concurrency:
 
 jobs:
   generar:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Descargar el repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.ref }}
+          persist-credentials: false
 
       - name: Preparar Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "20"
+          node-version: "24"
+          package-manager-cache: false
 
       - name: Comprobar la publicación en una copia temporal
         run: node --test
 
       - name: Preparar conversor de miniaturas
         continue-on-error: true
-        run: npm install --prefix "$RUNNER_TEMP/imagenes" --no-audit --no-fund --ignore-scripts --fetch-retries=1 sharp@0.34.5
+        run: npm ci --prefix .github/miniaturas --no-audit --no-fund --ignore-scripts --fetch-retries=1
 
       - name: Generar artículos, vídeos, portada y sitemap
         env:
-          NODE_PATH: ${{ runner.temp }}/imagenes/node_modules
+          NODE_PATH: ${{ github.workspace }}/.github/miniaturas/node_modules
         run: node scripts/generar-articulos.js
 
       - name: Publicar cambios si los hay
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -61,7 +70,7 @@ jobs:
             echo "Sin cambios que publicar."
           else
             git commit -m "Generar páginas de artículos y sitemap [skip ci]"
-            git push
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:main
           fi
 
       - name: Avisar de un problema en la publicación

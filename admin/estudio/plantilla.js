@@ -14,7 +14,7 @@ export const plantilla = `<!doctype html>
     <nav>
       <img alt="" src="../img/logofanaticossinfondo.png">
       <strong>FANÁTICOS DEL FÚTBOL<span>.</span></strong>
-      <button onclick="window.frameElement.closest('dialog').close()">Volver al CMS</button>
+      <button id="volver" type="button">Volver al CMS</button>
     </nav>
   </header>
   <main>

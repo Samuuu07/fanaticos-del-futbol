@@ -25,6 +25,7 @@ const { sitio, recientes, recomendaciones, cambios, esquema, listado, rss } = re
 const { prepararVideos, contenidoVideo } = require("./videos");
 const { completarTikToks } = require("./tiktok");
 const { registrarNovedades } = require("./novedades");
+const { proteccion, analitica } = require("./seguridad");
 const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -241,12 +242,14 @@ function articuloHTML(art, prev, next, relacionados, modificacion) {
     jsonLd: esquema(art, "articulos/" + art.id + ".html", modificacion) });
 }
 
-function paginaDetalle({ canonical, imagenAbs, tituloEsc, resumenEsc, bodyClass, contenido, jsonLd, esVideo = false }) {
+function paginaDetalle({ canonical, imagenAbs, tituloEsc, resumenEsc, bodyClass, contenido, jsonLd, origenVideo }) {
+  const esVideo = Boolean(origenVideo);
   return `<!doctype html>
 <html lang="es">
 
 <head>
     <meta charset="UTF-8">
+    ${proteccion("detalle", origenVideo)}
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="../js/theme.js"></script>
     <title>${tituloEsc} — Fanáticos del Fútbol</title>
@@ -268,7 +271,7 @@ function paginaDetalle({ canonical, imagenAbs, tituloEsc, resumenEsc, bodyClass,
     <link rel="alternate" type="application/rss+xml" href="../feed.xml" title="Fanáticos del Fútbol">
     <link rel="stylesheet" href="../css/styles.css">
     <link rel="icon" type="image/webp" href="../img/fanaticos-marca.webp">
-    <script data-goatcounter="https://fanaticosdelfutbol.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+    ${analitica}
 </head>
 
 <body class="${bodyClass}">
@@ -420,7 +423,7 @@ async function generar() {
       bodyClass: "video-detail",
       contenido: contenidoVideo(video, preparados.find(art => art.id === video.articulo), REDES, videos, indice),
       jsonLd: esquema(video, "videos/" + archivo, null, true),
-      esVideo: true
+      origenVideo: video.origen
     });
     fs.writeFileSync(path.join(carpetaVideos, archivo), html, "utf8");
   }

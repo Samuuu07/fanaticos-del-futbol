@@ -2,6 +2,7 @@ import { dibujarTarjeta, medidas } from "./tarjeta-social.js";
 
 const web = new URL("../../", import.meta.url);
 const $ = selector => document.querySelector(selector);
+$("#volver").addEventListener("click", () => window.frameElement.closest("dialog").close());
 const lista = $("#pieza");
 const foto = $("#foto");
 const escudo = $("nav img");

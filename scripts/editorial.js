@@ -2,6 +2,7 @@ const { escapeHtml } = require("./html");
 const { createHash } = require("node:crypto");
 const { articleCardHTML, programRowHTML } = require("./tarjetas");
 const { actualizarBloque, tarjetasVideo } = require("./videos");
+const { proteccion, analitica } = require("./seguridad");
 const sitio = "https://fanaticosdelfutbol.es/";
 const iso = p => p.fecha.split("/").reverse().join("-");
 const recientes = (a, b) => iso(b).localeCompare(iso(a));
@@ -66,6 +67,8 @@ function listado(nombre, html, articulos, programas, videos, novedades) {
   <meta property="og:image" content="${sitio}img/el-plantio-portada.webp">
   <meta name="twitter:card" content="summary_large_image">`;
   const insertar = (tipo, bloque) => { html = actualizarBloque(html, bloque, tipo); };
+  insertar("seguridad", proteccion(nombre));
+  insertar("analitica", analitica);
   insertar("redes", metas);
   if (inicio || nombre === "videos.html") insertar("videos", tarjetasVideo(videos, inicio));
   if (inicio || nombre === "articulos.html") {

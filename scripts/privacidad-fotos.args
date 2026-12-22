@@ -1,0 +1,27 @@
+# ExifTool. Aplicar a copias antes de subirlas al CMS.
+# Conservar la orientación, el perfil de color, el pie de foto y los créditos.
+-GPS:all=
+-XMP:GPS*=
+-MakerNotes:all=
+-EXIF:Make=
+-EXIF:Model=
+-EXIF:HostComputer=
+-EXIF:Software=
+-EXIF:SerialNumber=
+-EXIF:LensSerialNumber=
+-EXIF:LensMake=
+-EXIF:LensModel=
+-EXIF:LensInfo=
+-XMP:Make=
+-XMP:Model=
+-XMP:CreatorTool=
+-XMP:History=
+-XMP:SerialNumber=
+-XMP:LensSerialNumber=
+-XMP:Lens=
+-XMP:LensInfo=
+-XMP:LensModel=
+-XMP:LensID=
+-XMP:LensMake=
+-IPTC:OriginatingProgram=
+-IPTC:ProgramVersion=
