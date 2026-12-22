@@ -96,8 +96,8 @@ test("los enlaces anterior y siguiente respetan los extremos y el orden del list
   })) });
   const html = i => contenidoVideo(videos[i], null, {}, videos, i);
   assert.doesNotMatch(html(0), /rel="prev"/);
-  assert.match(html(1), /rel="prev" href="a.html"/);
-  assert.match(html(1), /rel="next" href="c.html"/);
+  assert.match(html(1), /rel="prev" href="\/videos\/a\/"/);
+  assert.match(html(1), /rel="next" href="\/videos\/c\/"/);
   assert.doesNotMatch(html(2), /rel="next"/);
   assert.doesNotMatch(contenidoVideo(videos[0]), /video-pager/);
 });

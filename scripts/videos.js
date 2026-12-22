@@ -53,9 +53,9 @@ function insignia(origen) {
 function tarjeta(video, portada) {
   const pos = posicionMiniatura(video);
   const filtro = portada ? "" : ` data-category="${escapeHtml(video.tipo)}" data-search-text="${escapeHtml([video.titulo, video.tipo, video.persona, video.descripcion].filter(Boolean).join(" "))}"`;
-  return `<a class="card video-card" data-novedad="v:${video.id}" href="videos/${video.id}.html"${filtro}>
+  return `<a class="card video-card" data-novedad="v:${video.id}" href="/videos/${video.id}/"${filtro}>
           <div class="card-media">
-            <img ${fuentes(video.imagen)} loading="lazy" alt="" style="--card-focus:${pos}">
+            <img ${fuentes(video.imagen, "/")} loading="lazy" alt="" style="--card-focus:${pos}">
             ${insignia(video.origen)}
             <span class="video-play" aria-hidden="true"></span>
           </div>
@@ -79,7 +79,7 @@ function tarjetasVideo(videos, portada) {
       <div class="wrap">
         <div class="section-head">
           <h2 id="videos-portada">Vídeos y entrevistas</h2>
-          <a class="section-link" href="videos.html">Ver todos los vídeos</a>
+          <a class="section-link" href="/videos/">Ver todos los vídeos</a>
         </div>
         ${cards}
       </div>
@@ -113,7 +113,7 @@ function htmlReproductor(video) {
   switch (video.origen) {
     case "archivo": {
       const src = escapeHtml(video.enlaceExterno);
-      const poster = video.imagen ? ` poster="../${escapeHtml(imagenParaWeb(video.imagen))}"` : "";
+      const poster = video.imagen ? ` poster="/${escapeHtml(imagenParaWeb(video.imagen))}"` : "";
       return `<div class="${clase}${video.formato === "original" ? " video-original" : ""}">
             <video src="${src}" controls playsinline preload="metadata"${poster} title="${titulo}">
               Tu navegador no soporta la reproducción de vídeo.
@@ -133,7 +133,7 @@ function htmlReproductor(video) {
       return `<div class="${clase} video-instagram">
             <blockquote class="instagram-media" data-instgrm-permalink="${escapeHtml(video.instagramPermalink)}" data-instgrm-version="14">
               ${reel ? portadaSocial(video) : `<a href="${escapeHtml(video.instagramPermalink)}" aria-label="Ver en Instagram: ${titulo}">
-                <img src="../${escapeHtml(imagenParaWeb(video.imagen))}" alt="">
+                <img src="/${escapeHtml(imagenParaWeb(video.imagen))}" alt="">
               </a>`}
             </blockquote>
           </div>
@@ -157,7 +157,7 @@ function htmlReproductor(video) {
 
 function portadaSocial(video) {
   return `<a class="reel-cover" href="${escapeHtml(video.enlaceExterno)}" target="_blank" rel="noopener">
-              <img src="../${escapeHtml(imagenParaWeb(video.imagen))}" alt="" style="--card-focus:${posicionMiniatura(video)}">
+              <img src="/${escapeHtml(imagenParaWeb(video.imagen))}" alt="" style="--card-focus:${posicionMiniatura(video)}">
               <span class="reel-open"><span data-icon="${video.origen}" aria-hidden="true"></span>${escapeHtml(video.etiquetaExterna)}<span data-icon="external" aria-hidden="true"></span></span>
             </a>`;
 }
@@ -183,7 +183,7 @@ function fichaSocial(video, perfil) {
                 <span class="share-status" data-share-status role="status"></span>
               </div>
               ${perfil ? `<a class="reel-profile" href="${escapeHtml(perfil)}" target="_blank" rel="noopener" aria-label="Seguir a Fanáticos del Fútbol en ${plataforma}">
-                <img src="../img/fanaticos-marca.webp" width="40" height="40" alt="">
+                <img src="/img/fanaticos-marca.webp" width="40" height="40" alt="">
                 <strong>Fanáticos del Fútbol</strong>
                 <span><span data-icon="${video.origen}" aria-hidden="true"></span>Seguir</span>
               </a>` : ""}
@@ -194,7 +194,7 @@ function fichaSocial(video, perfil) {
 function navegacionVideos(videos, indice) {
   if (videos.length < 2) return "";
   const enlace = (item, dir, label) => item
-    ? `<a rel="${dir}" href="${item.id}.html" title="${escapeHtml(item.titulo)}">${dir === "prev" ? "← " : ""}${label}${dir === "next" ? " →" : ""}</a>`
+    ? `<a rel="${dir}" href="/videos/${item.id}/" title="${escapeHtml(item.titulo)}">${dir === "prev" ? "← " : ""}${label}${dir === "next" ? " →" : ""}</a>`
     : `<span aria-hidden="true"></span>`;
   return `<nav class="video-pager" aria-label="Navegar por los vídeos">
             ${enlace(videos[indice - 1], "prev", "Anterior")}
@@ -226,12 +226,12 @@ function contenidoVideo(video, articulo, redes = {}, videos = [], indice = 0) {
 
   return `<article class="article-layout video-story${ficha ? " reel-story" : ""}">
           <div class="video-tools">
-            <a class="back-link" href="../videos.html">← Vídeos y entrevistas</a>
+            <a class="back-link" href="/videos/">← Vídeos y entrevistas</a>
             ${navegacionVideos(videos, indice)}
           </div>
           ${principal}
-          ${video.transcripcion ? `<details class="video-transcript"><summary>Leer la transcripción</summary><p>${escapeHtml(video.transcripcion)}</p></details>` : ""}
-          ${articulo ? `<p class="video-related">Artículo relacionado · <a class="section-link" href="../articulos/${articulo.id}.html">${escapeHtml(articulo.titulo)}</a></p>` : ""}
+${video.transcripcion ? `          <details class="video-transcript"><summary>Leer la transcripción</summary><p>${escapeHtml(video.transcripcion)}</p></details>` : ""}
+${articulo ? `          <p class="video-related">Artículo relacionado · <a class="section-link" href="/articulos/${articulo.id}/">${escapeHtml(articulo.titulo)}</a></p>` : ""}
         </article>`;
 }
 

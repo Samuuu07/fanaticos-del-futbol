@@ -4,6 +4,8 @@ const { articleCardHTML, programRowHTML } = require("./tarjetas");
 const { actualizarBloque, tarjetasVideo } = require("./videos");
 const { proteccion, analitica } = require("./seguridad");
 const sitio = "https://fanaticosdelfutbol.es/";
+// Las claves de edición y los enlaces antiguos conservan la extensión original.
+const rutaPublica = nombre => nombre === "index.html" ? "" : nombre.replace(/\.html$/, "/");
 const iso = p => p.fecha.split("/").reverse().join("-");
 const recientes = (a, b) => iso(b).localeCompare(iso(a));
 const seguro = datos => JSON.stringify(datos).replace(/</g, "\\u003c");
@@ -56,9 +58,9 @@ function listado(nombre, html, articulos, programas, videos, novedades) {
   const inicio = nombre === "index.html";
   const titulo = html.match(/<title>(.+?)<\/title>/)[1];
   const descripcion = html.match(/<meta name="description"\s+content="([^"]+)"/)[1];
-  const url = sitio + (inicio ? "" : nombre);
+  const url = sitio + rutaPublica(nombre);
   const metas = `<link rel="canonical" href="${url}">
-  <link rel="alternate" type="application/rss+xml" title="Fanáticos del Fútbol" href="feed.xml">
+  <link rel="alternate" type="application/rss+xml" title="Fanáticos del Fútbol" href="/feed.xml">
   <meta property="og:site_name" content="Fanáticos del Fútbol">
   <meta property="og:type" content="website">
   <meta property="og:title" content="${titulo}">
@@ -87,8 +89,13 @@ function listado(nombre, html, articulos, programas, videos, novedades) {
 }
 
 function rss(articulos, programas, videos) {
-  const items = [...articulos.map(a => ({ ...a, url: sitio + "articulos/" + a.id + ".html" })),
-    ...videos.map(v => ({ ...v, url: sitio + "videos/" + v.id + ".html" })),
+  // Mantener los GUID previos evita duplicar entradas en los lectores de RSS.
+  const pieza = (tipo, item) => {
+    const nombre = tipo + "/" + item.id + ".html";
+    return { ...item, url: sitio + rutaPublica(nombre), guid: sitio + nombre };
+  };
+  const items = [...articulos.map(a => pieza("articulos", a)),
+    ...videos.map(v => pieza("videos", v)),
     ...programas.map(p => ({ ...p, url: p.link }))].sort(recientes).slice(0, 40);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
@@ -96,10 +103,10 @@ function rss(articulos, programas, videos) {
 <atom:link href="${sitio}feed.xml" rel="self" type="application/rss+xml"/>
 <description>Actualidad, radio y vídeos del Burgos CF</description>
 ${items.map(item => `<item><title>${escapeHtml(item.titulo)}</title>
-<link>${escapeHtml(item.url)}</link><guid>${escapeHtml(item.url)}</guid>
+<link>${escapeHtml(item.url)}</link><guid>${escapeHtml(item.guid || item.url)}</guid>
 <pubDate>${new Date(iso(item)).toUTCString()}</pubDate>
 <description>${escapeHtml(item.resumen || item.descripcion || item.titulo)}</description></item>`).join("\n")}
 </channel></rss>\n`;
 }
 
-module.exports = { sitio, recientes, recomendaciones, cambios, esquema, listado, rss };
+module.exports = { sitio, rutaPublica, recientes, recomendaciones, cambios, esquema, listado, rss };

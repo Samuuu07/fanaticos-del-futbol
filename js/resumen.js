@@ -4,9 +4,9 @@ function resumenPortada(articulos, programas, videos, ahora = new Date(), regist
   const fechaLocal = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(ahora);
   const hoy = Date.parse(fechaLocal);
   const piezas = [
-    ...articulos.map(a => ({ ...a, tipo: a.categoria, href: `articulos/${a.id}.html` })),
+    ...articulos.map(a => ({ ...a, tipo: a.categoria, href: `/articulos/${a.id}/` })),
     ...programas.map(p => ({ ...p, tipo: "Radio", href: p.link, externo: true })),
-    ...videos.map(v => ({ ...v, tipo: "Vídeo", href: `videos/${v.id}.html` }))
+    ...videos.map(v => ({ ...v, tipo: "Vídeo", href: `/videos/${v.id}/` }))
   ].map(p => {
     const iso = String(p.fecha || "").split("/").reverse().join("-");
     const clave = p.externo ? "p:" + p.link.split(/[?#]/)[0] : (p.tipo === "Vídeo" ? "v:" : "a:") + p.id;

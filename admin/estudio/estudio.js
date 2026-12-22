@@ -239,7 +239,7 @@ enviar.onclick = async () => {
   }
 };
 copiar.onclick = async () => {
-  const enlace = new URL(tipo === "semana" ? "./#semana" : tipo === "programas" ? actual.link : tipo + "/" + actual.id + ".html", web).href;
+  const enlace = new URL(tipo === "semana" ? "./#semana" : tipo === "programas" ? actual.link : tipo + "/" + actual.id + "/", web).href;
   try {
     await navigator.clipboard.writeText(enlace);
     copiar.textContent = "Enlace copiado";

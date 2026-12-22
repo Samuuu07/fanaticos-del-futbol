@@ -3,10 +3,10 @@
    FANÁTICOS DEL FÚTBOL — Generador de contenido estático
    ------------------------------------------------------------
    Lee artículos, vídeos y programas de data/ y genera:
-     - articulos/<id>.html   (uno por artículo, con Open Graph
+     - articulos/<id>/index.html   (uno por artículo, con Open Graph
        reales, diseño idéntico a la web, sin depender de JS
        para pintar el contenido)
-     - videos/<id>.html       y tarjetas en index.html y videos.html
+     - videos/<id>/index.html       y tarjetas en index.html y videos/index.html
      - data/*-publicados.json (últimas colecciones válidas para la web)
      - sitemap.xml            (páginas fijas, artículos y vídeos)
 
@@ -21,7 +21,7 @@ const { escapeHtml } = require("./html");
 const { validarArticulos } = require("../js/validar-articulos");
 const { validarFecha, validarColeccion, comprobarRetiradas } = require("../js/validar-colecciones");
 const { prepararMiniaturas, fuentes } = require("./miniaturas");
-const { sitio, recientes, recomendaciones, cambios, esquema, listado, rss } = require("./editorial");
+const { sitio, rutaPublica, recientes, recomendaciones, cambios, esquema, listado, rss } = require("./editorial");
 const { prepararVideos, contenidoVideo } = require("./videos");
 const { completarTikToks } = require("./tiktok");
 const { registrarNovedades } = require("./novedades");
@@ -77,6 +77,48 @@ function absoluteUrl(relativePath = "") {
   return sitio + relativePath.replace(/^\/+/, "");
 }
 
+// GitHub Pages puede servir cada ruta directamente, incluso sin JavaScript.
+function publicarPagina(nombre, html) {
+  const ruta = rutaPublica(nombre);
+  const carpeta = path.join(ROOT, ruta);
+  fs.mkdirSync(carpeta, { recursive: true });
+  fs.writeFileSync(path.join(carpeta, "index.html"), html);
+  // El índice de cada sección siempre pertenece al listado.
+  if (path.basename(nombre) === "index.html") return;
+
+  const redes = html.match(/<meta property="og:[^>]+>/g);
+  fs.writeFileSync(path.join(ROOT, nombre), `<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self'">
+  <meta name="referrer" content="no-referrer">
+  <title>Fanáticos del Fútbol</title>
+  <link rel="canonical" href="${sitio}${ruta}">
+  ${redes.join("\n  ")}
+  <script src="/js/redireccion.js"></script>
+  <noscript><meta http-equiv="refresh" content="0;url=/${ruta}"></noscript>
+</head>
+<body><a href="/${ruta}">Continuar a Fanáticos del Fútbol</a></body>
+</html>
+`);
+}
+
+function fichasPublicadas(carpeta) {
+  if (!fs.existsSync(carpeta)) return [];
+  return fs.readdirSync(carpeta, { withFileTypes: true })
+    .filter(f => f.isDirectory() && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(f.name)
+      && fs.existsSync(path.join(carpeta, f.name, "index.html")))
+    .map(f => f.name);
+}
+
+function retirarFicha(carpeta, id) {
+  const dir = path.join(carpeta, id);
+  fs.unlinkSync(path.join(dir, "index.html"));
+  if (!fs.readdirSync(dir).length) fs.rmdirSync(dir);
+  const enlace = path.join(carpeta, id + ".html");
+  if (id !== "index" && fs.existsSync(enlace)) fs.unlinkSync(enlace);
+}
 
 /* ---------- Cargar y validar datos ---------- */
 if (!fs.existsSync(ARTICLES_JSON)) {
@@ -92,9 +134,7 @@ articulos.sort(recientes);
 // Una lista recortada puede seguir siendo JSON válido. Permitir retirar una
 // pieza desde el CMS y exigir una operación explícita para bajas en lote.
 const idsActuales = new Set(articulos.map(a => a.id));
-const retirados = fs.existsSync(OUTPUT_DIR)
-  ? fs.readdirSync(OUTPUT_DIR).filter(file => file.endsWith(".html") && !idsActuales.has(file.slice(0, -5)))
-  : [];
+const retirados = fichasPublicadas(OUTPUT_DIR).filter(id => !idsActuales.has(id));
 if (retirados.length > 1 && !process.argv.includes("--permitir-borrado-multiple")) {
   throw new Error(`Se retirarían ${retirados.length} artículos. Revisa articulos.json. Para una retirada intencionada, usa --permitir-borrado-multiple.\n${retirados.join("\n")}`);
 }
@@ -149,8 +189,8 @@ function socialIconsHTML() {
 }
 
 function articuloHTML(art, prev, next, relacionados, modificacion) {
-  const mini = pieza => `<img class="nav-mini" ${fuentes(pieza.imagen, "../", "74px")} loading="lazy" alt="" style="object-position:${/^(left|center|right|\d{1,3}%) (top|center|bottom|\d{1,3}%)$/.test(pieza.imagenPos) ? pieza.imagenPos : "center center"}">`;
-  const canonical = absoluteUrl(`articulos/${art.id}.html`);
+  const mini = pieza => `<img class="nav-mini" ${fuentes(pieza.imagen, "/", "74px")} loading="lazy" alt="" style="object-position:${/^(left|center|right|\d{1,3}%) (top|center|bottom|\d{1,3}%)$/.test(pieza.imagenPos) ? pieza.imagenPos : "center center"}">`;
+  const canonical = absoluteUrl(`articulos/${art.id}/`);
   const imagenAbs = absoluteUrl(art.imagen);
   const tituloEsc = escapeHtml(art.titulo);
   const resumenEsc = escapeHtml(art.resumen);
@@ -167,10 +207,10 @@ function articuloHTML(art, prev, next, relacionados, modificacion) {
             <nav class="article-nav" aria-label="Artículos anterior y siguiente">
               <div class="article-nav-heading">
                 <h2>Sigue leyendo</h2>
-                <a class="section-link" href="../articulos.html">Todos los artículos</a>
+                <a class="section-link" href="/articulos/">Todos los artículos</a>
               </div>
               <div class="article-nav-grid">${prev ? `
-                  <a href="${escapeHtml(prev.id)}.html" class="article-nav-card prev">
+                  <a href="/articulos/${escapeHtml(prev.id)}/" class="article-nav-card prev">
                     <span class="article-nav-arrow" aria-hidden="true">&larr;</span>
                     ${mini(prev)}
                     <span class="article-nav-text">
@@ -178,7 +218,7 @@ function articuloHTML(art, prev, next, relacionados, modificacion) {
                       <span class="article-nav-title">${escapeHtml(prev.titulo)}</span>
                     </span>
                   </a>` : ""}${next ? `
-                  <a href="${escapeHtml(next.id)}.html" class="article-nav-card next">
+                  <a href="/articulos/${escapeHtml(next.id)}/" class="article-nav-card next">
                     <span class="article-nav-text">
                       <span class="article-nav-label">Siguiente artículo</span>
                       <span class="article-nav-title">${escapeHtml(next.titulo)}</span>
@@ -197,9 +237,9 @@ function articuloHTML(art, prev, next, relacionados, modificacion) {
                   const position = /^(?:left|center|right|\d{1,3}%) (?:top|center|bottom|\d{1,3}%)$/.test(relacionado.imagenPos)
                     ? relacionado.imagenPos : "center center";
                   return `<li>
-                  <a class="article-related-link" href="${escapeHtml(relacionado.id)}.html">
+                  <a class="article-related-link" href="/articulos/${escapeHtml(relacionado.id)}/">
                     <span class="article-related-media">
-                      <img ${fuentes(relacionado.imagen, "../", "180px")} alt="" loading="lazy" decoding="async" style="object-position:${position}">
+                      <img ${fuentes(relacionado.imagen, "/", "180px")} alt="" loading="lazy" decoding="async" style="object-position:${position}">
                     </span>
                     <div class="article-related-text">${relacionado.fecha ? `
                       <span class="article-related-date">${escapeHtml(relacionado.fecha)}</span>` : ""}
@@ -213,13 +253,13 @@ function articuloHTML(art, prev, next, relacionados, modificacion) {
             </section>` : "";
 
   const contenido = `<article class="article-layout article-story" data-category="${escapeHtml(art.categoria)}">
-            <a class="back-link" href="../articulos.html">&larr; Todos los artículos</a>
+            <a class="back-link" href="/articulos/">&larr; Todos los artículos</a>
             <header class="article-header${art.imagenIzquierda ? " photo-left" : ""}">
               <figure class="article-featured-media">
-                <img src="../${escapeHtml(art.imagen)}" alt="${escapeHtml(art.alt || "")}" fetchpriority="high" style="object-position:${encuadre}">
+                <img src="/${escapeHtml(art.imagen)}" alt="${escapeHtml(art.alt || "")}" fetchpriority="high" style="object-position:${encuadre}">
               </figure>
               <div class="article-heading-text">
-                <a class="article-category" href="../articulos.html?categoria=${encodeURIComponent(art.categoria)}">${escapeHtml(art.categoria)}</a>
+                <a class="article-category" href="/articulos/?categoria=${encodeURIComponent(art.categoria)}">${escapeHtml(art.categoria)}</a>
                 <h1${art.titulo.length > 78 ? ' class="long-title"' : ""}>${tituloEsc}</h1>
               </div>
             </header>
@@ -239,7 +279,7 @@ function articuloHTML(art, prev, next, relacionados, modificacion) {
             </div>${navHTML}${relacionadosHTML}
         </article>`;
   return paginaDetalle({ canonical, imagenAbs, tituloEsc, resumenEsc, bodyClass: bodyCaseClass, contenido,
-    jsonLd: esquema(art, "articulos/" + art.id + ".html", modificacion) });
+    jsonLd: esquema(art, "articulos/" + art.id + "/", modificacion) });
 }
 
 function paginaDetalle({ canonical, imagenAbs, tituloEsc, resumenEsc, bodyClass, contenido, jsonLd, origenVideo }) {
@@ -251,7 +291,7 @@ function paginaDetalle({ canonical, imagenAbs, tituloEsc, resumenEsc, bodyClass,
     <meta charset="UTF-8">
     ${proteccion("detalle", origenVideo)}
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="../js/theme.js"></script>
+    <script src="/js/theme.js"></script>
     <title>${tituloEsc} — Fanáticos del Fútbol</title>
     <meta name="description" content="${resumenEsc}">
     <link rel="canonical" href="${canonical}">
@@ -268,9 +308,9 @@ function paginaDetalle({ canonical, imagenAbs, tituloEsc, resumenEsc, bodyClass,
     <meta name="twitter:image" content="${escapeHtml(imagenAbs)}">
 
     <script type="application/ld+json">${jsonLd}</script>
-    <link rel="alternate" type="application/rss+xml" href="../feed.xml" title="Fanáticos del Fútbol">
-    <link rel="stylesheet" href="../css/styles.css">
-    <link rel="icon" type="image/webp" href="../img/fanaticos-marca.webp">
+    <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Fanáticos del Fútbol">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="icon" type="image/webp" href="/img/fanaticos-marca.webp">
     ${analitica}
 </head>
 
@@ -279,16 +319,16 @@ function paginaDetalle({ canonical, imagenAbs, tituloEsc, resumenEsc, bodyClass,
     <a class="skip-link" href="#article-main">Saltar al contenido</a>
     <header class="site-header">
         <div class="wrap">
-            <a class="brand" href="../" aria-label="Fanáticos del Fútbol — Inicio">
-                <img src="../img/logofanaticossinfondo.png" srcset="../img/fanaticos-marca.webp 1x" width="52" height="52" alt="Logo Fanáticos del Fútbol">
+            <a class="brand" href="/" aria-label="Fanáticos del Fútbol — Inicio">
+                <img src="/img/logofanaticossinfondo.png" srcset="/img/fanaticos-marca.webp 1x" width="52" height="52" alt="Logo Fanáticos del Fútbol">
                 <span class="brand-name">Fanáticos del fútbol<span>.</span></span>
             </a>
             <nav class="main-nav" id="menu-principal" aria-label="Navegación principal">
-                <a href="../">Inicio</a>
-                <a href="../articulos.html"${esVideo ? "" : ' aria-current="page"'}>Artículos</a>
-                <a href="../programas.html">Programas</a>
-                <a href="../videos.html"${esVideo ? ' aria-current="page"' : ""}>Vídeos y entrevistas</a>
-                <a href="../index.html#quienes-somos">Quiénes somos</a>
+                <a href="/">Inicio</a>
+                <a href="/articulos/"${esVideo ? "" : ' aria-current="page"'}>Artículos</a>
+                <a href="/programas/">Programas</a>
+                <a href="/videos/"${esVideo ? ' aria-current="page"' : ""}>Vídeos y entrevistas</a>
+                <a href="/#quienes-somos">Quiénes somos</a>
                 <div class="header-social">${socialIconsHTML()}
                 </div>
             </nav>
@@ -305,7 +345,7 @@ function paginaDetalle({ canonical, imagenAbs, tituloEsc, resumenEsc, bodyClass,
             <div class="footer-top">
                 <div class="footer-col">
                     <div class="footer-brand">
-                        <img src="../img/logofanaticossinfondo.png" srcset="../img/fanaticos-marca.webp 1x" width="52" height="52" alt="Logo Fanáticos del Fútbol">
+                        <img src="/img/logofanaticossinfondo.png" srcset="/img/fanaticos-marca.webp 1x" width="52" height="52" alt="Logo Fanáticos del Fútbol">
                         <span class="brand-name">Fanáticos del Fútbol</span>
                     </div>
                     <p>Periodismo deportivo sobre el Burgos CF. Artículos, opinión y radio, hechos por un aficionado para aficionados.</p>
@@ -315,10 +355,10 @@ function paginaDetalle({ canonical, imagenAbs, tituloEsc, resumenEsc, bodyClass,
                 <div class="footer-col">
                     <h4>Navegación</h4>
                     <ul>
-                        <li><a href="../">Inicio</a></li>
-                        <li><a href="../articulos.html">Artículos</a></li>
-                        <li><a href="../programas.html">Programas</a></li>
-                        <li><a href="../videos.html">Vídeos y entrevistas</a></li>
+                        <li><a href="/">Inicio</a></li>
+                        <li><a href="/articulos/">Artículos</a></li>
+                        <li><a href="/programas/">Programas</a></li>
+                        <li><a href="/videos/">Vídeos y entrevistas</a></li>
                     </ul>
                 </div>
                 <div class="footer-col">
@@ -336,8 +376,8 @@ function paginaDetalle({ canonical, imagenAbs, tituloEsc, resumenEsc, bodyClass,
         </div>
     </footer>
 
-    <script src="../js/main.js"></script>${esVideo ? `
-    <script src="../js/visor-videos.js"></script>` : ""}
+    <script src="/js/main.js"></script>${esVideo ? `
+    <script src="/js/visor-videos.js"></script>` : ""}
 </body>
 
 </html>
@@ -367,13 +407,11 @@ function protegerColeccion(tipo, lista, anteriores) {
 /* ---------- Generar los HTML ---------- */
 async function generar() {
   const carpetaVideos = path.join(ROOT, "videos");
-  const fichas = fs.existsSync(carpetaVideos)
-    ? fs.readdirSync(carpetaVideos).filter(file => file.endsWith(".html"))
-    : [];
+  const fichas = fichasPublicadas(carpetaVideos);
   const originales = leerColeccion("videos");
   const programas = leerColeccion("programas").sort(recientes);
   const videos = prepararVideos({ videos: originales });
-  const ids = new Set(fichas.map(file => file.slice(0, -5)));
+  const ids = new Set(fichas);
   if (fs.existsSync(path.join(datos, "videos-publicados.json"))) {
     for (const pieza of leerColeccion("videos", true)) ids.add(pieza.id);
   }
@@ -394,51 +432,47 @@ async function generar() {
     console.warn("No se han actualizado las etiquetas de novedades.", error.message);
   }
   const paginas = ["index.html", "articulos.html", "programas.html", "videos.html"].map(nombre => {
-    const archivo = path.join(ROOT, nombre);
-    return [archivo, listado(nombre, fs.readFileSync(archivo, "utf8"), preparados, programas, videos, novedades)];
+    const archivo = path.join(ROOT, rutaPublica(nombre), "index.html");
+    return [nombre, listado(nombre, fs.readFileSync(archivo, "utf8"), preparados, programas, videos, novedades)];
   });
   await completarTikToks(videos, path.join(carpetaVideos, "tiktok.json"));
-  if (!fs.existsSync(OUTPUT_DIR)) fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
   const sugerencias = recomendaciones(preparados);
   preparados.forEach((art, i) => {
     const prev = i > 0 ? preparados[i - 1] : null;
     const next = i < preparados.length - 1 ? preparados[i + 1] : null;
     const html = articuloHTML(art, prev, next, sugerencias[i], ediciones["articulos/" + art.id + ".html"].fecha);
-    fs.writeFileSync(path.join(OUTPUT_DIR, `${art.id}.html`), html, "utf8");
+    publicarPagina(`articulos/${art.id}.html`, html);
   });
   console.log(`✅ Generados ${preparados.length} artículos en /articulos`);
 
   /* ---------- Páginas de vídeo y colecciones ---------- */
-  fs.mkdirSync(carpetaVideos, { recursive: true });
-  const archivosVideos = new Set();
+  const videosActuales = new Set();
   for (const [indice, video] of videos.entries()) {
-    const archivo = video.id + ".html";
-    archivosVideos.add(archivo);
+    const archivo = "videos/" + video.id + ".html";
+    videosActuales.add(video.id);
     const html = paginaDetalle({
-      canonical: absoluteUrl("videos/" + archivo),
+      canonical: absoluteUrl(rutaPublica(archivo)),
       imagenAbs: absoluteUrl(video.imagen),
       tituloEsc: escapeHtml(video.titulo),
       resumenEsc: escapeHtml(video.descripcion || video.titulo),
       bodyClass: "video-detail",
       contenido: contenidoVideo(video, preparados.find(art => art.id === video.articulo), REDES, videos, indice),
-      jsonLd: esquema(video, "videos/" + archivo, null, true),
+      jsonLd: esquema(video, rutaPublica(archivo), null, true),
       origenVideo: video.origen
     });
-    fs.writeFileSync(path.join(carpetaVideos, archivo), html, "utf8");
+    publicarPagina(archivo, html);
   }
-  for (const file of fichas) {
-    if (!archivosVideos.has(file)) fs.unlinkSync(path.join(carpetaVideos, file));
+  for (const id of fichas) {
+    if (!videosActuales.has(id)) retirarFicha(carpetaVideos, id);
   }
-  for (const [archivo, html] of paginas) {
-    fs.writeFileSync(archivo, html, "utf8");
-  }
+  for (const [nombre, html] of paginas) publicarPagina(nombre, html);
 
   /* ---------- Generar sitemap.xml ---------- */
   function urlEntry(ruta, changefreq, priority) {
     const fecha = ediciones[ruta]?.fecha;
     return `  <url>
-    <loc>${absoluteUrl(ruta)}</loc>${fecha ? "\n    <lastmod>" + fecha + "</lastmod>" : ""}
+    <loc>${absoluteUrl(rutaPublica(ruta))}</loc>${fecha ? "\n    <lastmod>" + fecha + "</lastmod>" : ""}
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
   </url>`;
@@ -467,7 +501,7 @@ ${entradas.join("\n\n")}
     fs.writeFileSync(path.join(datos, tipo + "-publicados.json"),
       JSON.stringify({ [tipo]: lista }, null, 2) + "\n", "utf8");
   }
-  for (const file of retirados) fs.unlinkSync(path.join(OUTPUT_DIR, file));
+  for (const id of retirados) retirarFicha(OUTPUT_DIR, id);
   fs.writeFileSync(path.join(ROOT, "feed.xml"), rss(preparados, programas, videos));
   fs.writeFileSync(path.join(datos, "ediciones.json"), JSON.stringify(ediciones, null, 2) + "\n");
   console.log(`✅ sitemap.xml regenerado con ${entradas.length} URLs`);

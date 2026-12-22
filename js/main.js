@@ -283,17 +283,17 @@ function renderTicker() {
   const ultimoPrograma = PROGRAMAS[0]?.fecha;
   const totalVideos = Number(document.querySelector("[data-video-count]")?.dataset.videoCount) || 0;
   el.innerHTML = `
-    <a class="ticker-item" href="articulos.html">
+    <a class="ticker-item" href="/articulos/">
       <div class="ticker-num">${String(ARTICULOS.length).padStart(2, "0")}</div>
       <div class="ticker-label">Artículos publicados</div>
       ${ultimoArticulo ? `<div class="ticker-date">Último · ${escapeHtml(ultimoArticulo)}</div>` : ""}
     </a>
-    <a class="ticker-item" href="programas.html">
+    <a class="ticker-item" href="/programas/">
       <div class="ticker-num">${String(PROGRAMAS.length).padStart(2, "0")}</div>
       <div class="ticker-label">Programas</div>
       ${ultimoPrograma ? `<div class="ticker-date">Último · ${escapeHtml(ultimoPrograma)}</div>` : ""}
     </a>
-    <a class="ticker-item" href="videos.html">
+    <a class="ticker-item" href="/videos/">
       <div class="ticker-num">${String(totalVideos).padStart(2, "0")}</div>
       <div class="ticker-label">Vídeos y entrevistas</div>
     </a>
@@ -406,7 +406,7 @@ async function marcarNovedades() {
   const tarjetas = document.querySelectorAll("[data-novedad]");
   if (!tarjetas.length) return;
   try {
-    const registro = window.NOVEDADES || await fetch("data/novedades.json", { cache: "no-store" }).then(r => r.json());
+    const registro = window.NOVEDADES || await fetch("/data/novedades.json", { cache: "no-store" }).then(r => r.json());
     for (const tarjeta of tarjetas) {
       const inicio = registro[tarjeta.dataset.novedad];
       const falta = inicio + 86400000 - Date.now();
@@ -432,6 +432,11 @@ function injectStaticIcons() {
 
 /* ---------- Init general ---------- */
 document.addEventListener("DOMContentLoaded", () => {
+  if (location.pathname.endsWith("/index.html") && /^https?:$/.test(location.protocol)) {
+    const url = new URL(location.href);
+    url.pathname = url.pathname.replace(/index\.html$/, "");
+    history.replaceState(history.state, "", url);
+  }
   injectStaticIcons();
   document.querySelectorAll("[data-social]").forEach(link => {
     if (typeof REDES !== "undefined" && REDES[link.dataset.social]) link.href = REDES[link.dataset.social];

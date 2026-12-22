@@ -59,7 +59,7 @@ function encuadreArticulo(articulo) {
 
 async function cargarArticulos() {
   try {
-    const res = await fetch("data/articulos-publicados.json", { cache: "no-store" });
+    const res = await fetch("/data/articulos-publicados.json", { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
 
@@ -106,7 +106,7 @@ function fechaOrdenable(fecha) {
 
 async function cargarProgramas() {
   try {
-    const res = await fetch("data/programas-publicados.json", { cache: "no-store" });
+    const res = await fetch("/data/programas-publicados.json", { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
     window.PROGRAMAS = data.programas

@@ -9,8 +9,8 @@ const raiz = path.resolve(__dirname, "..");
 const leer = ruta => fs.readFileSync(path.join(raiz, ruta), "utf8");
 
 test("cada página aplica la política antes del primer recurso y bloquea scripts en línea", () => {
-  for (const dir of ["", "articulos", "videos", "admin"]) {
-    for (const nombre of fs.readdirSync(path.join(raiz, dir)).filter(f => f.endsWith(".html"))) {
+  for (const dir of ["", "articulos", "videos", "programas", "admin"]) {
+    for (const nombre of fs.readdirSync(path.join(raiz, dir), { recursive: Boolean(dir) }).filter(f => f.endsWith(".html"))) {
       const ruta = path.join(dir, nombre);
       const html = leer(ruta);
       const meta = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/);

@@ -37,7 +37,7 @@ function resolverOrigen(video) {
     return {
       origen: "archivo",
       archivo,
-      enlaceExterno: "../" + archivo.split("/").map(encodeURIComponent).join("/"),
+      enlaceExterno: "/" + archivo.split("/").map(encodeURIComponent).join("/"),
       etiquetaExterna: "Abrir archivo original",
       formatoDetectado: "original"
     };

@@ -27,7 +27,7 @@ test("la semana agrupa los tres formatos y cambia de día a medianoche en Madrid
   const video = { fecha: "26/12/2026", id: "entrevista" };
   const { semanas } = resumenPortada([noticia("01/01/2027")], [radio], [video], new Date("2026-12-31T23:15:00Z"));
   assert.equal(semanas.length, 1);
-  assert.deepEqual(semanas[0].items.map(t => t.href), ["articulos/articulo.html", radio.link, "videos/entrevista.html"]);
+  assert.deepEqual(semanas[0].items.map(t => t.href), ["/articulos/articulo/", radio.link, "/videos/entrevista/"]);
 });
 
 test("los siete días incluyen el cambio de hora de otoño", () => {
@@ -44,7 +44,7 @@ test("la cabecera destaca el formato más reciente y recupera sus enlaces al pas
   assert.equal(accesoReciente(portada([cronica])[0]).texto, "Leer la crónica");
   assert.equal(accesoReciente(portada([cronica], [programa])[0]).icono, "headphones");
   const items = portada([cronica], [programa], [video, { ...video, fecha: "16/12/2026" }]);
-  assert.deepEqual(items.map(p => p.href), ["videos/estreno.html", programa.link, "articulos/articulo.html"]);
+  assert.deepEqual(items.map(p => p.href), ["/videos/estreno/", programa.link, "/articulos/articulo/"]);
   assert.equal(accesoReciente(items[0]).icono, "play");
   assert.equal(accesoReciente(portada([noticia("14/12/2026")], [programa])[0]).texto, "Leer la noticia");
   const anteriores = portada([{ ...cronica, fecha: "08/12/2026" }], [{ ...programa, fecha: "08/12/2026" }]);
