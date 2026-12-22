@@ -3,6 +3,10 @@
 <title>Fanáticos del Fútbol</title><link>https://fanaticosdelfutbol.es/</link><language>es-ES</language>
 <atom:link href="https://fanaticosdelfutbol.es/feed.xml" rel="self" type="application/rss+xml"/>
 <description>Actualidad, radio y vídeos del Burgos CF</description>
+<item><title>Charla con Allegue</title>
+<link>https://fanaticosdelfutbol.es/videos/charla-con-allegue.html</link><guid>https://fanaticosdelfutbol.es/videos/charla-con-allegue.html</guid>
+<pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
+<description>Charla con Allegue</description></item>
 <item><title>#11 Fanáticos del Burgos Mll-BCF (1-0)</title>
 <link>https://open.spotify.com/episode/1SXFnN40mtQrenixpevoxf?si=AjWqV6EpRZGT18c7iEH6Uw&amp;utm_source=copy-link</link><guid>https://open.spotify.com/episode/1SXFnN40mtQrenixpevoxf?si=AjWqV6EpRZGT18c7iEH6Uw&amp;utm_source=copy-link</guid>
 <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
@@ -159,8 +163,4 @@
 <link>https://fanaticosdelfutbol.es/videos/entrevista-con-areso.html</link><guid>https://fanaticosdelfutbol.es/videos/entrevista-con-areso.html</guid>
 <pubDate>Tue, 09 Jun 2026 00:00:00 GMT</pubDate>
 <description>Entrevista con Areso</description></item>
-<item><title>Preguntas rápidas con Areso</title>
-<link>https://fanaticosdelfutbol.es/videos/preguntas-rapidas-con-areso.html</link><guid>https://fanaticosdelfutbol.es/videos/preguntas-rapidas-con-areso.html</guid>
-<pubDate>Thu, 04 Jun 2026 00:00:00 GMT</pubDate>
-<description>Preguntas rápidas con Areso</description></item>
 </channel></rss>
