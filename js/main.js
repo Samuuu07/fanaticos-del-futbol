@@ -384,13 +384,13 @@ function initVideoFilters() {
       archivo.classList.toggle("portrait-grid", vertical);
       boton.setAttribute("aria-pressed", String(vertical));
     }
-    vista(new URLSearchParams(location.search).get("vista") === "vertical");
+    vista(new URLSearchParams(location.search).get("vista") !== "cuadricula");
     boton.addEventListener("click", () => {
       const vertical = !archivo.classList.contains("portrait-grid");
       vista(vertical);
       const url = new URL(location.href);
-      if (vertical) url.searchParams.set("vista", "vertical");
-      else url.searchParams.delete("vista");
+      if (vertical) url.searchParams.delete("vista");
+      else url.searchParams.set("vista", "cuadricula");
       history.replaceState(history.state, "", url);
     });
   }

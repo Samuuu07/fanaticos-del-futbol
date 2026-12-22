@@ -69,8 +69,8 @@ function tarjeta(video, portada) {
 function tarjetasVideo(videos, portada) {
   if (!videos.length) return portada ? "" : '<div id="archivo-videos"><p class="empty-state">Todavía no hay vídeos publicados.</p></div>';
   const items = portada ? videos.slice(0, 3) : videos;
-  const gridId = portada ? "" : ' id="archivo-videos"';
-  const cards = `<div class="grid video-grid"${gridId}>${items.map(video => tarjeta(video, portada)).join("\n        ")}</div>`;
+  const grid = portada ? 'class="grid video-grid"' : 'class="grid video-grid portrait-grid" id="archivo-videos"';
+  const cards = `<div ${grid}>${items.map(video => tarjeta(video, portada)).join("\n        ")}</div>`;
   if (!portada) return cards;
   // El resumen semanal incluye también los vídeos que ya no están entre los tres primeros.
   const indice = videos.map(({ id, titulo, fecha, tipo }) => ({ id, titulo, fecha, formatoEditorial: tipo }));
