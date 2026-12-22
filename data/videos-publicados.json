@@ -1,6 +1,17 @@
 {
   "videos": [
     {
+      "imagen_pos": "50% 51%",
+      "persona": "Allegue",
+      "url": "https://www.instagram.com/reel/Dg3YWWIoqfO/?evlk=ZWhtcDY1bHVxbXRy",
+      "imagen": "img/portada-d’entrevista-del-burgos-cf.png",
+      "tipo": "Entrevista",
+      "formato": "auto",
+      "titulo": "Charla con Allegue",
+      "id": "charla-con-allegue",
+      "fecha": "22/12/2026"
+    },
+    {
       "imagen_pos": "20% 11%",
       "persona": "Manolo Lama",
       "descripcion": "Entrevista con Manolo Lama en la que le preguntó sobre el Burgos CF.",
