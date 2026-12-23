@@ -2,6 +2,13 @@
   "programas": [
     {
       "imagen_pos": "center center",
+      "imagen": "img/img_5083.png",
+      "fecha": "23/12/2026",
+      "titulo": "#23 Desde el Plantío: Balance antes del parón",
+      "link": "https://open.spotify.com/episode/30iXVUnFB9cCbWWsaDOPVF?si=TW5XeigxQB2pgxl10ZpVgw&utm_source=copy-link"
+    },
+    {
+      "imagen_pos": "center center",
       "link": "https://open.spotify.com/episode/1Qw40lVx80Ya770JdWJlsd?si=F_gMJuTfTXe1CkDtRsb5Wg&utm_source=copy-link",
       "imagen": "img/whatsapp-image-2026-09-30-at-22.09.15.jpeg",
       "fecha": "22/12/2026",
