@@ -1,16 +1,29 @@
 {
   "videos": [
     {
+      "imagen_pos": "50% 0%",
+      "persona": "José Luis Allegue",
+      "descripcion": "Entrevista realizada a José Luis Allegue por tres estudiantes de periodismo (Marcos Damiá, Hugo García y Manuel Cavia) donde hablamos sobre el periodismo actual, repasamos su trayectoria profesional y opinamos sobre algún tema controversial. ",
+      "url": "https://youtu.be/Mfo3tCXW0R4?si=oLgFYzODsY7QtG4h",
+      "imagen": "img/whatsapp-image-2026-12-29-at-14.39.13.jpeg",
+      "tipo": "Entrevista",
+      "formato": "auto",
+      "titulo": "José Luis Allegue: \"Marca lo es todo para mí\"",
+      "articulo": "allegue-marca-lo-es-todo-para-mi",
+      "id": "entrevista-junto-con-allegue-marca-lo-es-todo-para-mi",
+      "fecha": "29/12/2026"
+    },
+    {
       "imagen_pos": "50% 51%",
       "persona": "Allegue",
+      "descripcion": "¿Qué futuro le espera al Burgos CF? Charlamos con Allegue para conocer su opinión sobre lo que viene para el conjunto blanquinegro.",
       "url": "https://www.instagram.com/reel/Dg3YWWIoqfO/?evlk=ZWhtcDY1bHVxbXRy",
       "imagen": "img/portada-d’entrevista-del-burgos-cf.png",
       "tipo": "Entrevista",
       "formato": "auto",
       "titulo": "Allegue habla del futuro del Burgos CF",
       "id": "charla-con-allegue",
-      "fecha": "08/11/2026",
-      "descripcion": "¿Qué futuro le espera al Burgos CF? Charlamos con Allegue para conocer su opinión sobre lo que viene para el conjunto blanquinegro."
+      "fecha": "08/11/2026"
     },
     {
       "imagen_pos": "20% 11%",
@@ -27,62 +40,62 @@
     {
       "imagen_pos": "50% 1%",
       "persona": "Jesús Areso",
+      "descripcion": "Jesús Areso vuelve al micrófono de Fanáticos del Fútbol en la segunda parte de nuestra entrevista a pie de calle junto a Burgos Deporte.",
       "url": "https://www.instagram.com/reel/DZXH0cnM-JF/?dmpr=MXVrdjg0cnl0cGc3cA==",
       "imagen": "img/img_4979.jpeg",
       "tipo": "Entrevista",
       "formato": "auto",
       "titulo": "Entrevista con Jesús Areso",
       "id": "entrevista-con-areso",
-      "fecha": "09/06/2026",
-      "descripcion": "Jesús Areso vuelve al micrófono de Fanáticos del Fútbol en la segunda parte de nuestra entrevista a pie de calle junto a Burgos Deporte."
+      "fecha": "09/06/2026"
     },
     {
       "imagen_pos": "center center",
       "persona": "Jesús Areso",
+      "descripcion": "Jesús Areso se enfrenta a nuestra ronda de preguntas rápidas a pie de calle. Un encuentro de Fanáticos del Fútbol y Burgos Deporte.",
       "url": "https://www.instagram.com/reel/DZLMnyFsvVc/?avpt=MXkwMHpldHBxcG5uMA==",
       "imagen": "img/img_4980.png",
       "tipo": "Entrevista",
       "formato": "auto",
       "titulo": "Preguntas rápidas con Jesús Areso",
       "id": "preguntas-rapidas-con-areso",
-      "fecha": "04/06/2026",
-      "descripcion": "Jesús Areso se enfrenta a nuestra ronda de preguntas rápidas a pie de calle. Un encuentro de Fanáticos del Fútbol y Burgos Deporte."
+      "fecha": "04/06/2026"
     },
     {
       "imagen_pos": "50% 7%",
       "persona": "Saúl Berjón",
+      "descripcion": "Saúl Berjón se sienta con Fanáticos del Fútbol en Burgos. Recupera la conversación con el futbolista en este fragmento de la entrevista en vídeo.",
       "url": "https://www.instagram.com/reel/DYc3TwesltS/?fqnt=MXRoazhpMHp1ZmNnag==",
       "imagen": "img/img_4982.jpeg",
       "tipo": "Entrevista",
       "formato": "auto",
       "titulo": "Entrevista con Saúl Berjón",
       "id": "entrevista-con-berjon",
-      "fecha": "17/05/2026",
-      "descripcion": "Saúl Berjón se sienta con Fanáticos del Fútbol en Burgos. Recupera la conversación con el futbolista en este fragmento de la entrevista en vídeo."
+      "fecha": "17/05/2026"
     },
     {
       "imagen_pos": "75% 36%",
       "persona": "Saúl Berjón",
+      "descripcion": "De pregunta en pregunta con Saúl Berjón en Burgos. Así responde el futbolista a la ronda rápida de Fanáticos del Fútbol.",
       "url": "https://www.tiktok.com/@fanaticosdelfutbolll/video/7608907104631459094",
       "imagen": "img/img_4969.jpeg",
       "tipo": "Entrevista",
       "formato": "auto",
       "titulo": "Preguntas rápidas con Saúl Berjón",
       "id": "preguntas-rapidas-con-berjon",
-      "fecha": "20/02/2026",
-      "descripcion": "De pregunta en pregunta con Saúl Berjón en Burgos. Así responde el futbolista a la ronda rápida de Fanáticos del Fútbol."
+      "fecha": "20/02/2026"
     },
     {
       "imagen_pos": "50% 27%",
       "persona": "Álex Sancris y Dani Ojeda",
+      "descripcion": "Álex Sancris y Dani Ojeda comparten micrófono en esta entrevista de Fanáticos del Fútbol. Les preguntamos por el Burgos CF.",
       "url": "https://www.instagram.com/reel/DOZOv_8CPDY/?avpt=NWs5OG54NDJmZGw3",
       "imagen": "img/img_5070.jpeg",
       "tipo": "Entrevista",
       "formato": "auto",
       "titulo": "Entrevista con Álex Sancris y Dani Ojeda",
       "id": "entrevista-sancris-ojeda",
-      "fecha": "09/09/2025",
-      "descripcion": "Álex Sancris y Dani Ojeda comparten micrófono en esta entrevista de Fanáticos del Fútbol. Les preguntamos por el Burgos CF."
+      "fecha": "09/09/2025"
     }
   ]
 }

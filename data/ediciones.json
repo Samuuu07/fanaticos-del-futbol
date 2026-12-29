@@ -1,6 +1,6 @@
 {
   "articulos/allegue-marca-lo-es-todo-para-mi.html": {
-    "huella": "7c9b751718253585637b",
+    "huella": "188b1a8a48a88d93f065",
     "fecha": "2026-12-29"
   },
   "articulos/el-burgos-cae-pero-recupera-sensaciones.html": {
@@ -103,8 +103,12 @@
     "huella": "fd0c07656244bf78b3d7",
     "fecha": "2026-07-18"
   },
+  "videos/entrevista-junto-con-allegue-marca-lo-es-todo-para-mi.html": {
+    "huella": "f46c2fb480e6ea1c5289",
+    "fecha": "2026-12-29"
+  },
   "videos/charla-con-allegue.html": {
-    "huella": "f472ab0449b3c8270c46",
+    "huella": "be3a28fc42be0666b500",
     "fecha": "2026-12-29"
   },
   "videos/entrevista-a-manolo-lama.html": {
@@ -112,23 +116,23 @@
     "fecha": "2026-12-29"
   },
   "videos/entrevista-con-areso.html": {
-    "huella": "4da7402b0893a174d23f",
+    "huella": "e3e7f306d77c424ec92f",
     "fecha": "2026-12-29"
   },
   "videos/preguntas-rapidas-con-areso.html": {
-    "huella": "0acd87371dca32642ec1",
+    "huella": "e27581dfc14ca393e571",
     "fecha": "2026-12-29"
   },
   "videos/entrevista-con-berjon.html": {
-    "huella": "a825f863018f2d0f61fc",
+    "huella": "f24123354231688bfec8",
     "fecha": "2026-12-29"
   },
   "videos/preguntas-rapidas-con-berjon.html": {
-    "huella": "1f6c13e7ff08f48b9c3c",
+    "huella": "8c04eabad162599a42c1",
     "fecha": "2026-12-29"
   },
   "videos/entrevista-sancris-ojeda.html": {
-    "huella": "4af2f7b32fe187f9f133",
+    "huella": "499a96fc122eb7a23e83",
     "fecha": "2026-12-29"
   }
 }
