@@ -305,7 +305,7 @@ function renderTicker() {
   `;
 }
 
-function initArchiveFilters(entries, singular, plural) {
+function initArchiveFilters(entries, singular, plural, { include = [], hide = [] } = {}) {
   const toolbar = document.querySelector("[data-archive-tools]");
   if (!toolbar || !entries.length) return;
 
@@ -314,10 +314,13 @@ function initArchiveFilters(entries, singular, plural) {
   const status = document.querySelector("[data-results]");
   const normalize = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const searchable = entries.map(({ card, category, text }) => ({ card, category, text: normalize(text) }));
-  const values = [...new Set(entries.map(entry => entry.category).filter(Boolean))];
+  const values = new Set(entries.map(entry => entry.category).filter(Boolean));
+  for (const category of include) values.add(category);
+  // Los enlaces de los artículos siguen filtrando por categorías sin botón.
+  const buttons = [...values].filter(category => !hide.includes(category));
   const initialParams = new URLSearchParams(location.search);
   const initialCategory = initialParams.get("categoria");
-  let active = values.includes(initialCategory) ? initialCategory : "";
+  let active = values.has(initialCategory) ? initialCategory : "";
   search.value = initialParams.get("q") || "";
 
   function update() {
@@ -328,8 +331,14 @@ function initArchiveFilters(entries, singular, plural) {
       card.hidden = !visible;
       if (visible) count++;
     });
-    status.textContent = count ? `${count} ${count === 1 ? singular : plural}`
-      : `No hay ${plural} que coincidan. Prueba con otra búsqueda o categoría.`;
+    if (count) {
+      const detail = hide.includes(active) ? ` de ${active}` : "";
+      status.textContent = `${count} ${count === 1 ? singular : plural}${detail}`;
+    } else if (active && !term) {
+      status.textContent = `Todavía no hay ${plural} en esta categoría.`;
+    } else {
+      status.textContent = `No hay ${plural} que coincidan. Prueba con otra búsqueda o categoría.`;
+    }
   }
 
   function updateSearchUrl() {
@@ -343,7 +352,7 @@ function initArchiveFilters(entries, singular, plural) {
     update();
   }
 
-  for (const category of ["", ...values.sort((a, b) => a.localeCompare(b, "es"))]) {
+  for (const category of ["", ...buttons.sort((a, b) => a.localeCompare(b, "es"))]) {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = category || "Todas";
@@ -372,7 +381,7 @@ function initArticleFilters() {
       text: [article.titulo, article.autor, article.categoria, ...article.parrafos].join(" ")
     };
   });
-  initArchiveFilters(entries, "artículo", "artículos");
+  initArchiveFilters(entries, "artículo", "artículos", { include: ["Entrevistas"], hide: ["Análisis"] });
 }
 
 function initVideoFilters() {

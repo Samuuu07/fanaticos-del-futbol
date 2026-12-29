@@ -638,6 +638,11 @@ body:has(.radio-player) .back-top { bottom: 14.5rem; }
   clip-path: polygon(0 0, 43% 0, 43% 55%, 15% 100%, 2% 100%, 16% 55%, 0 55%, 0 0, 57% 0, 100% 0, 100% 55%, 72% 100%, 59% 100%, 73% 55%, 57% 55%, 57% 0);
   transform: none;
 }
+[data-category="Entrevistas"] :is(.article-category, .card-tag, .week-kind)::before {
+  background: #5489df;
+  clip-path: polygon(0 0, 100% 0, 100% 74%, 44% 74%, 16% 100%, 16% 74%, 0 74%);
+  transform: none;
+}
 [data-category="Análisis"] :is(.article-category, .card-tag, .week-kind)::before {
   background: #239c97;
   clip-path: polygon(0 66%, 25% 66%, 25% 100%, 37% 100%, 37% 32%, 62% 32%, 62% 100%, 75% 100%, 75% 0, 100% 0, 100% 100%, 0 100%);

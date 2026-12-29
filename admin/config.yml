@@ -39,7 +39,7 @@ collections:
               - label: "Categoría"
                 name: "categoria"
                 widget: "select"
-                options: ["Noticia", "Crónica", "Opinión", "Análisis"]
+                options: ["Noticia", "Crónica", "Opinión", "Entrevistas", "Análisis"]
               - { label: "Autor", name: "autor", widget: "string", default: "Manuel Cavia" }
               - label: "Fecha"
                 name: "fecha"

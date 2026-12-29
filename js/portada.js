@@ -5,7 +5,8 @@ function accesoReciente(item) {
   if (item.tipo === "Radio") return { texto: "Escuchar último programa", icono: "headphones" };
   if (item.tipo === "Vídeo") return { texto: "Ver último vídeo", icono: "play" };
   if (item.categoria) return { texto: {
-    Noticia: "Leer la noticia", Opinión: "Leer la opinión", Análisis: "Leer el análisis"
+    Noticia: "Leer la noticia", Opinión: "Leer la opinión", Análisis: "Leer el análisis",
+    Entrevistas: "Leer la entrevista"
   }[item.categoria] || "Leer el artículo", icono: "news" };
   return null;
 }
