@@ -1,5 +1,5 @@
-// Solo los listados y las recomendaciones usan estas copias. Las cabeceras,
-// la vista ampliada y el estudio continúan leyendo los originales.
+// Las cabeceras y los listados comparten copias ligeras. La vista ampliada
+// y el estudio siguen usando el original.
 const fs = require("node:fs");
 const path = require("node:path");
 const { createHash } = require("node:crypto");
@@ -19,7 +19,9 @@ async function prepararMiniaturas(raiz, piezas) {
     if (!/\.(jpe?g|jfif|png|webp)$/i.test(ruta) || fs.statSync(original).size < 100000) continue;
     const fotos = [];
     const clave = createHash("sha256").update(fs.readFileSync(original)).digest("hex").slice(0, 20);
-    for (const ancho of [480, 1080]) {
+    // Un móvil de 390 px con densidad 2x necesita unos 780 px de ancho.
+    const anchos = fs.statSync(original).size > 350000 ? [480, 800, 1080] : [480, 1080];
+    for (const ancho of anchos) {
       const archivo = clave + "-" + ancho + ".webp";
       const destino = path.join(carpeta, archivo);
       if (!fs.existsSync(destino) && sharp) {
@@ -28,7 +30,7 @@ async function prepararMiniaturas(raiz, piezas) {
           const meta = await foto.metadata();
           if (meta.pages > 1 || (meta.autoOrient?.width || meta.width) < ancho) continue;
           const copia = await foto.rotate().resize({ width: ancho, withoutEnlargement: true })
-            .webp({ quality: 91, smartSubsample: true }).toBuffer();
+            .webp({ quality: ancho === 800 ? 84 : 91, smartSubsample: true }).toBuffer();
           if (copia.length >= fs.statSync(original).size) continue;
           fs.mkdirSync(carpeta, { recursive: true });
           fs.writeFileSync(destino, copia);

@@ -143,8 +143,9 @@ function initPhotoViewer() {
   trigger.addEventListener("click", () => {
     if (!dialog.querySelector("img")) {
       const photo = new Image();
-      photo.src = figure.querySelector("img").src;
-      photo.alt = figure.querySelector("img").alt || document.querySelector(".article-header h1").textContent;
+      const cover = figure.querySelector("img");
+      photo.src = cover.dataset.original || cover.src;
+      photo.alt = cover.alt || document.querySelector(".article-header h1").textContent;
       dialog.append(photo);
     }
     dialog.showModal();

@@ -21,7 +21,7 @@ const { escapeHtml } = require("./html");
 const { validarArticulos } = require("../js/validar-articulos");
 const { validarFecha, validarColeccion, comprobarRetiradas } = require("../js/validar-colecciones");
 const { prepararMiniaturas, fuentes } = require("./miniaturas");
-const { sitio, rutaPublica, recientes, recomendaciones, cambios, esquema, listado, rss } = require("./editorial");
+const { sitio, rutaPublica, recientes, recomendaciones, cambios, esquema, listado, rss, iconos } = require("./editorial");
 const { prepararVideos, contenidoVideo } = require("./videos");
 const { completarTikToks } = require("./tiktok");
 const { registrarNovedades } = require("./novedades");
@@ -146,9 +146,8 @@ const preparados = articulos.map(a => {
     .map(p => p.trim())
     .filter(Boolean);
 
-  // El resumen usa el primer bloque que NO sea un título (## / ###),
-  // con el markdown quitado, para que no aparezcan símbolos sueltos
-  // en las tarjetas ni en la descripción para redes sociales.
+  // Las tarjetas conservan el primer párrafo. La descripción editorial puede
+  // personalizarse en el CMS sin alterar la tarjeta ni el cuerpo del artículo.
   const primerParrafo = parrafos.find(p => !/^#{2,3}\s+/.test(p)) || parrafos[0] || "";
   let resumen = markdownATextoPlano(primerParrafo);
   if (resumen.length > 160) resumen = resumen.slice(0, 157).trim() + "...";
@@ -159,7 +158,8 @@ const preparados = articulos.map(a => {
 
   return {
     id: a.id,
-    titulo: a.titulo || "",
+    titulo: a.titulo.trim(),
+    descripcion: a.descripcion?.trim() || resumen,
     fecha: a.fecha || "",
     imagen: a.imagen || "img/logofanaticossinfondo.png",
     imagenPos: a.imagen_pos,
@@ -193,7 +193,7 @@ function articuloHTML(art, prev, next, relacionados, modificacion) {
   const canonical = absoluteUrl(`articulos/${art.id}/`);
   const imagenAbs = absoluteUrl(art.imagen);
   const tituloEsc = escapeHtml(art.titulo);
-  const resumenEsc = escapeHtml(art.resumen);
+  const resumenEsc = escapeHtml(art.descripcion);
   // Clase en <body> para controlar mayúsculas/minúsculas del título y lead
   const bodyCaseClass = art.caja === "normal" ? "article-case-normal" : "article-case-upper";
   const encuadre = /^(?:left|center|right|\d{1,3}%) (?:top|center|bottom|\d{1,3}%)$/.test(art.imagenPos)
@@ -256,7 +256,7 @@ function articuloHTML(art, prev, next, relacionados, modificacion) {
             <a class="back-link" href="/articulos/">&larr; Todos los artículos</a>
             <header class="article-header${art.imagenIzquierda ? " photo-left" : ""}">
               <figure class="article-featured-media">
-                <img src="/${escapeHtml(art.imagen)}" alt="${escapeHtml(art.alt || "")}" fetchpriority="high" style="object-position:${encuadre}">
+                <img ${fuentes(art.imagen, "/", "(max-width: 760px) 100vw, min(60vw, 780px)")} data-original="/${escapeHtml(art.imagen)}" alt="${escapeHtml(art.alt || "")}" fetchpriority="high" style="object-position:${encuadre}">
               </figure>
               <div class="article-heading-text">
                 <a class="article-category" href="/articulos/?categoria=${encodeURIComponent(art.categoria)}">${escapeHtml(art.categoria)}</a>
@@ -310,7 +310,7 @@ function paginaDetalle({ canonical, imagenAbs, tituloEsc, resumenEsc, bodyClass,
     <script type="application/ld+json">${jsonLd}</script>
     <link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Fanáticos del Fútbol">
     <link rel="stylesheet" href="/css/styles.css">
-    <link rel="icon" type="image/webp" href="/img/fanaticos-marca.webp">
+    ${iconos.join("\n    ")}
     ${analitica}
 </head>
 
@@ -420,7 +420,8 @@ async function generar() {
   protegerColeccion("programas", programas, leerColeccion("programas", true));
   await prepararMiniaturas(ROOT, [...articulos, ...programas, ...videos]);
   const fichasEditoriales = [
-    ...articulos.map(a => ["articulos/" + a.id + ".html", a]),
+    // Cambiar únicamente la metadescripción no es una revisión del texto publicado.
+    ...articulos.map(({ descripcion, ...articulo }) => ["articulos/" + articulo.id + ".html", articulo]),
     ...originales.map(v => ["videos/" + v.id + ".html", v])
   ];
   const historial = path.join(datos, "ediciones.json");
@@ -433,7 +434,7 @@ async function generar() {
   }
   const paginas = ["index.html", "articulos.html", "programas.html", "videos.html"].map(nombre => {
     const archivo = path.join(ROOT, rutaPublica(nombre), "index.html");
-    return [nombre, listado(nombre, fs.readFileSync(archivo, "utf8"), preparados, programas, videos, novedades)];
+    return [nombre, listado(nombre, fs.readFileSync(archivo, "utf8"), preparados, programas, videos, novedades, REDES)];
   });
   await completarTikToks(videos, path.join(carpetaVideos, "tiktok.json"));
 

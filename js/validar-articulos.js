@@ -13,6 +13,9 @@ function validarArticulos(articulos) {
       throw new Error(`Identificador «${id}» repetido en los artículos nº ${posiciones.get(id)} y ${indice + 1}. Cambia solo el identificador del nuevo artículo.`);
     }
     posiciones.set(id, indice + 1);
+    if (articulo.descripcion != null && typeof articulo.descripcion !== "string") {
+      throw new Error(`Revisa la descripción del artículo «${id}». Debe ser texto.`);
+    }
     for (const campo of ["titulo", "contenido", "fecha", "imagen", "categoria"]) {
       if (typeof articulo[campo] !== "string" || !articulo[campo].trim()) {
         throw new Error(`Falta el campo «${campo}» del artículo «${id}».`);

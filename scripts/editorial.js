@@ -9,6 +9,25 @@ const rutaPublica = nombre => nombre === "index.html" ? "" : nombre.replace(/\.h
 const iso = p => p.fecha.split("/").reverse().join("-");
 const recientes = (a, b) => iso(b).localeCompare(iso(a));
 const seguro = datos => JSON.stringify(datos).replace(/</g, "\\u003c");
+const marca = "Fanáticos del Fútbol";
+const organizacion = {
+  "@type": "Organization", "@id": sitio + "#organizacion", name: marca, url: sitio,
+  logo: sitio + "img/favicon-192.png"
+};
+const iconos = [
+  '<link rel="icon" type="image/x-icon" href="/favicon.ico">',
+  ...[48, 96, 192].map(n => `<link rel="icon" type="image/png" sizes="${n}x${n}" href="/img/favicon-${n}.png">`),
+  '<link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">'
+];
+
+function identidad(redes) {
+  const sameAs = Object.values(redes).map(perfil => perfil.split("?")[0]);
+  return seguro({ "@context": "https://schema.org", "@graph": [
+    { ...organizacion, sameAs },
+    { "@type": "WebSite", "@id": sitio + "#web", name: marca, url: sitio, inLanguage: "es",
+      publisher: { "@id": organizacion["@id"] } }
+  ] });
+}
 
 function recomendaciones(articulos) {
   const ignorar = new Set("burgos equipo esta este para como desde tras ante sobre entre contra blanquinegro plantio".split(" "));
@@ -42,19 +61,20 @@ function esquema(pieza, ruta, modificacion, video = false) {
   const url = sitio + ruta;
   const imagen = new URL(pieza.imagen, sitio).href;
   const comunes = { "@context": "https://schema.org", url, name: pieza.titulo, inLanguage: "es",
-    publisher: { "@type": "Organization", name: "Fanáticos del Fútbol", url: sitio } };
+    publisher: organizacion };
   if (!video) return seguro({ ...comunes, "@type": pieza.categoria === "Noticia" ? "NewsArticle" : "Article",
     mainEntityOfPage: url, headline: pieza.titulo, datePublished: iso(pieza), dateModified: modificacion,
-    image: [imagen], description: pieza.resumen, articleSection: pieza.categoria,
+    image: [imagen], description: pieza.descripcion || pieza.resumen, articleSection: pieza.categoria,
     author: { "@type": "Person", name: pieza.autor } });
   const embedUrl = pieza.youtubeId ? "https://www.youtube-nocookie.com/embed/" + pieza.youtubeId :
     pieza.tiktokId ? "https://www.tiktok.com/player/v1/" + pieza.tiktokId : undefined;
   return seguro({ ...comunes, "@type": "VideoObject", thumbnailUrl: [imagen], uploadDate: iso(pieza),
-    description: pieza.descripcion || pieza.titulo, embedUrl,
+    description: pieza.descripcion || pieza.titulo, embedUrl, transcript: pieza.transcripcion || undefined,
+    sameAs: pieza.instagramPermalink,
     contentUrl: pieza.archivo ? new URL(pieza.archivo, sitio).href : undefined });
 }
 
-function listado(nombre, html, articulos, programas, videos, novedades) {
+function listado(nombre, html, articulos, programas, videos, novedades, redes) {
   const inicio = nombre === "index.html";
   const titulo = html.match(/<title>(.+?)<\/title>/)[1];
   const descripcion = html.match(/<meta name="description"\s+content="([^"]+)"/)[1];
@@ -67,7 +87,8 @@ function listado(nombre, html, articulos, programas, videos, novedades) {
   <meta property="og:description" content="${descripcion}">
   <meta property="og:url" content="${url}">
   <meta property="og:image" content="${sitio}img/el-plantio-portada.webp">
-  <meta name="twitter:card" content="summary_large_image">`;
+  <meta name="twitter:card" content="summary_large_image">
+  ${iconos.join("\n  ")}${inicio ? '\n  <script type="application/ld+json">' + identidad(redes) + '</script>' : ''}`;
   const insertar = (tipo, bloque) => { html = actualizarBloque(html, bloque, tipo); };
   insertar("seguridad", proteccion(nombre));
   insertar("analitica", analitica);
@@ -109,4 +130,4 @@ ${items.map(item => `<item><title>${escapeHtml(item.titulo)}</title>
 </channel></rss>\n`;
 }
 
-module.exports = { sitio, rutaPublica, recientes, recomendaciones, cambios, esquema, listado, rss };
+module.exports = { sitio, rutaPublica, recientes, recomendaciones, cambios, esquema, listado, rss, iconos };

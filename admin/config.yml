@@ -28,6 +28,11 @@ collections:
                 pattern: ["^[a-z0-9]+(-[a-z0-9]+)*$", "Solo minúsculas, números y guiones, sin espacios ni tildes. Ej: mi-articulo-nuevo"]
                 hint: "IMPORTANTE: rellénalo solo la primera vez, al crear el artículo. Si lo cambias después de publicar, el enlace que ya compartiste deja de funcionar. No lo edites en artículos que ya estén publicados."
               - { label: "Título", name: "titulo", widget: "string" }
+              - label: "Descripción para buscadores y redes"
+                name: "descripcion"
+                widget: "string"
+                required: false
+                hint: "Resume en una o dos frases qué pasó y quién intervino. Si lo dejas vacío, se usará la entradilla."
               - label: "Caja del título y del lead"
                 name: "caja"
                 widget: "select"

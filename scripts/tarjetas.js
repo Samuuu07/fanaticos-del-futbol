@@ -10,7 +10,7 @@ function articleCardHTML(a) {
   return `
     <a class="card reveal" data-novedad="a:${escapeHtml(a.id)}" data-category="${escapeHtml(a.categoria)}" href="/articulos/${escapeHtml(a.id)}/">
       <div class="card-media">
-        <img ${fuentes(a.imagen, "/", "(max-width: 760px) 96vw, 48vw")} alt="" loading="lazy" style="--card-focus:${regular}; --featured-focus:${featured}">
+        <img ${fuentes(a.imagen, "/", "auto, (max-width: 760px) 96vw, 48vw")} alt="" loading="lazy" style="--card-focus:${regular}; --featured-focus:${featured}">
         <span class="card-tag">${escapeHtml(a.categoria)}</span>
       </div>
       <div class="card-body">

@@ -1,5 +1,6 @@
 // Las fotos nuevas del CMS siguen usando su archivo original hasta tener una versión ligera.
 const imagenesWebp = {
+  "img/portada-d’entrevista-del-burgos-cf.png": "img/optim/charla-allegue.webp",
   "img/duelo-intenso-por-el-balón-en-laliga.png": "img/optim/duelo-laliga.webp",
   "img/dsc02393.jpg.jpeg": "img/optim/dsc02393.webp",
   "img/alberto-iribarne.jpeg": "img/optim/alberto-iribarne.webp",

@@ -41,11 +41,67 @@ function sitio(t) {
   return { ruta, guardar, leer, generar };
 }
 
+function esquemaDe(html) {
+  return JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
+}
+
+test("la portada identifica la marca, el logo y sus perfiles tras regenerar", t => {
+  const { leer, generar } = sitio(t);
+  const primera = leer("index.html");
+  generar();
+  const html = leer("index.html");
+  assert.equal(primera, html);
+  const grafo = esquemaDe(html)["@graph"];
+  const web = grafo.find(d => d["@type"] === "WebSite");
+  const marca = grafo.find(d => d["@type"] === "Organization");
+  assert.equal(web.publisher["@id"], marca["@id"]);
+  assert.equal(marca.name, "Fanáticos del Fútbol");
+  assert.equal(web.name, marca.name);
+  assert.equal(web.url, marca.url);
+  assert.equal(marca.sameAs.length, 3);
+  for (const perfil of marca.sameAs) {
+    assert.ok(html.includes('href="' + perfil));
+    assert.equal(new URL(perfil).search, "");
+  }
+  const iconos = Array.from(html.matchAll(/<link rel="(?:apple-touch-icon|icon)"[^>]*href="([^"]+)"/g), m => m[1]);
+  assert.ok(iconos.includes(new URL(marca.logo).pathname));
+  assert.ok(iconos.includes("/img/apple-touch-icon.png"));
+  for (const src of iconos) assert.ok(fs.existsSync(path.join(__dirname, "..", src)), src);
+});
+
+test("la descripción opcional es segura, mantiene la fecha editorial y admite la entradilla", t => {
+  const { leer, guardar, generar } = sitio(t);
+  const ficha = () => leer("articulos/primero/index.html");
+  const original = esquemaDe(ficha());
+  assert.equal(original.description, "Primer párrafo.");
+  guardar("data/articulos.json", { articulos: [
+    { ...articulo, descripcion: "" },
+    { ...otros[0], descripcion: "   " },
+    { ...otros[1], descripcion: null }
+  ] });
+  generar();
+  for (const { id } of [articulo, ...otros]) {
+    const pagina = leer("articulos/" + id + "/index.html");
+    assert.equal(esquemaDe(pagina).description, original.description);
+    assert.match(pagina, /name="description" content="Primer párrafo\."/);
+    assert.match(pagina, /property="og:description" content="Primer párrafo\."/);
+  }
+  const descripcion = 'Crónica "de prueba" & </script>';
+  guardar("data/articulos.json", { articulos: [{ ...articulo, descripcion }, ...otros] });
+  generar();
+  const html = ficha();
+  assert.equal(esquemaDe(html).description, descripcion);
+  assert.equal(esquemaDe(html).dateModified, original.dateModified);
+  assert.match(html, /name="description" content="Crónica &quot;de prueba&quot; &amp; &lt;\/script&gt;"/);
+  assert.match(html, /<p>Primer párrafo\.<\/p>/);
+});
+
 test("el dominio de Pages coincide con los enlaces generados al publicar contenido nuevo", t => {
   const raiz = nombre => fs.readFileSync(path.join(__dirname, "..", nombre), "utf8");
   const base = "https://" + raiz("CNAME").trim() + "/";
   assert.ok(raiz("robots.txt").includes("Sitemap: " + base + "sitemap.xml"));
   assert.ok(raiz("404.html").includes('<base href="/">'));
+  assert.ok(fs.existsSync(path.join(__dirname, "..", "favicon.ico")));
 
   const { guardar, leer, generar } = sitio(t);
   guardar("data/videos.json", { videos: [video] });
@@ -61,6 +117,7 @@ test("el dominio de Pages coincide con los enlaces generados al publicar conteni
     const html = leer(ruta + "index.html");
     assert.ok(sitemap.includes(`<loc>${url}</loc>`), ruta);
     assert.ok(html.includes(`rel="canonical" href="${url}"`), ruta);
+    assert.match(html, /<link rel="icon"[^>]* href="\/favicon\.ico">/, ruta);
     assert.ok(html.includes(`property="og:url" content="${url}"`), ruta);
     assert.ok(html.includes(`property="og:image" content="${base}img/`), ruta);
     assert.doesNotMatch(html, /href="[^"]*\.html(?:[?#"])/);
@@ -71,7 +128,7 @@ test("el dominio de Pages coincide con los enlaces generados al publicar conteni
     assert.ok(redireccion.includes(`content="0;url=/${ruta}"`), anterior);
     assert.ok(redireccion.includes('src="/js/redireccion.js"'), anterior);
     if (ruta.split("/").length !== 3) continue;
-    const ficha = JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]);
+    const ficha = esquemaDe(html);
     assert.equal(ficha.url, url);
     assert.equal(ficha.publisher.url, base);
     assert.equal((ficha.image || ficha.thumbnailUrl)[0], base + articulo.imagen);
@@ -151,6 +208,8 @@ test("los Reels usan la ficha propia y conviven con entradas de Instagram, TikTo
   ] });
   generar();
   const pagina = leer("videos/reel/index.html");
+  assert.equal(esquemaDe(pagina).transcript, reel.transcripcion);
+  assert.equal(esquemaDe(pagina).sameAs, "https://www.instagram.com/reel/ABC_123-45/");
   assert.match(pagina, /class="reel-feature"[\s\S]+<h1>Rueda &amp; entrevista<\/h1>[\s\S]+class="reel-stage"/);
   assert.match(pagina, /href="https:\/\/www.instagram.com\/reel\/ABC_123-45\/"/);
   assert.match(pagina, /Rueda &amp; entrevista/);

@@ -9,5 +9,6 @@ exclude:
   - data/ediciones.json
   - videos/tiktok.json
   - SECURITY.md
+  - GUIA-SEO.md
   - node_modules/
   - vendor/

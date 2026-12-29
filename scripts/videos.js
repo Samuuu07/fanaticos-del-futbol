@@ -55,7 +55,7 @@ function tarjeta(video, portada) {
   const filtro = portada ? "" : ` data-category="${escapeHtml(video.tipo)}" data-search-text="${escapeHtml([video.titulo, video.tipo, video.persona, video.descripcion].filter(Boolean).join(" "))}"`;
   return `<a class="card video-card" data-novedad="v:${video.id}" href="/videos/${video.id}/"${filtro}>
           <div class="card-media">
-            <img ${fuentes(video.imagen, "/")} loading="lazy" alt="" style="--card-focus:${pos}">
+            <img ${fuentes(video.imagen, "/", "auto, (max-width: 760px) 48vw, 32vw")} loading="lazy" alt="" style="--card-focus:${pos}">
             ${insignia(video.origen)}
             <span class="video-play" aria-hidden="true"></span>
           </div>
@@ -133,7 +133,7 @@ function htmlReproductor(video) {
       return `<div class="${clase} video-instagram">
             <blockquote class="instagram-media" data-instgrm-permalink="${escapeHtml(video.instagramPermalink)}" data-instgrm-version="14">
               ${reel ? portadaSocial(video) : `<a href="${escapeHtml(video.instagramPermalink)}" aria-label="Ver en Instagram: ${titulo}">
-                <img src="/${escapeHtml(imagenParaWeb(video.imagen))}" alt="">
+                <img ${fuentes(video.imagen, "/", "min(95vw, 540px)")} alt="">
               </a>`}
             </blockquote>
           </div>
@@ -157,7 +157,7 @@ function htmlReproductor(video) {
 
 function portadaSocial(video) {
   return `<a class="reel-cover" href="${escapeHtml(video.enlaceExterno)}" target="_blank" rel="noopener">
-              <img src="/${escapeHtml(imagenParaWeb(video.imagen))}" alt="" style="--card-focus:${posicionMiniatura(video)}">
+              <img ${fuentes(video.imagen, "/", "min(95vw, 512px)")} alt="" style="--card-focus:${posicionMiniatura(video)}">
               <span class="reel-open"><span data-icon="${video.origen}" aria-hidden="true"></span>${escapeHtml(video.etiquetaExterna)}<span data-icon="external" aria-hidden="true"></span></span>
             </a>`;
 }
