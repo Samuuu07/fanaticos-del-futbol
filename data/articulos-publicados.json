@@ -2,6 +2,19 @@
   "articulos": [
     {
       "autor": "Manuel Cavia",
+      "imagen_pos_destacada": "50% 68%",
+      "imagen_pos": "50% 100%",
+      "imagen_lado": "derecha",
+      "categoria": "Opinión",
+      "imagen": "img/david-gonzalez-de-bcf.png",
+      "caja": "normal",
+      "contenido": "\n\n## Valladolid y Burgos CF se vuelven a ver las caras por sexta vez desde 2021, hoy a las 18:30. Esta vez, en el José Zorrilla, con un derbi siempre atractivo para ambas aficiones.\n\n\n\nUn derbi es un derbi y, más allá de lo futbolístico, lo emocional cobra mucha más relevancia que cualquier otro aspecto. Porque no es un partido cualquiera, es un encuentro especial donde todos quieren ganar a su máximo rival.\n\n\n\nLas pulsaciones aumentan y los latidos de los blanquinegros se aceleran. Los futbolistas, conscientes del escenario, salen con mucha más intensidad al terreno de juego para defender no unos colores o una afición, sino el orgullo de una ciudad.\n\n\n\nLos nervios estarán presentes, así como la rivalidad existente entre ambos equipos. Esto mismo es lo que hace interesantes, además de picantes e intensos, a los 90 minutos.\n\n\n\nLos vallisoletanos usarán sus armas para hacer frente a los burgaleses, que viajan con bajas sensibles como las de Galdames, Unai Vencedor o Lizancos, entre otras.\n\n\n\nEn los últimos seis partidos desde el regreso, en el año 2021, del Burgos Club de Fútbol al fútbol profesional, la balanza está equilibrada. Son tres las victorias de los blanquinegros, las mismas que tiene el Valladolid.\n\n\n\nY es que este dato refleja lo que es un derbi. O todo o nada. Los empates no caben en la cabeza ni de jugadores ni de aficionados.\n\n\n\nEl último precedente para los de Sergio Francisco fue positivo, con esa victoria épica con sello burgalés de David González que consiguieron el año pasado.\n\n\n\nLa clasificación da como favorito al Burgos CF, tercero con 33 puntos, frente a un Valladolid noveno con 28 puntos. Pero en un derbi las rachas y estadísticas no importan. Los únicos factores realmente relevantes son los que se darán mañana en el terreno de juego. Porque un derbi no entiende ni de pasado ni de futuro, solo de presente.\n\n\n\nVeremos mañana quién se alza con el mayor título que puede conseguir un equipo, como es el de ganar a tu eterno rival.",
+      "titulo": "Al asalto del Zorrilla",
+      "id": "al-asalto-del-zorrilla",
+      "fecha": "02/01/2027"
+    },
+    {
+      "autor": "Manuel Cavia",
       "imagen_pos_destacada": "100% 0%",
       "imagen_pos": "50% 0%",
       "imagen_lado": "derecha",
